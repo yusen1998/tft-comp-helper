@@ -145,6 +145,16 @@ details.deploy{background:var(--surface);border-radius:16px;box-shadow:var(--sha
 details.deploy summary{cursor:pointer;font-weight:800;font-size:14px;padding:12px 0;min-height:36px}
 details.deploy ol{margin:0 0 12px;padding-left:20px;font-size:13px;line-height:1.9;color:var(--dim)}
 details.deploy b{color:var(--text)}
+.coderow{display:flex;align-items:center;gap:9px;border-top:1px solid var(--border);padding:9px 12px}
+.codebtn{flex-shrink:0;border-radius:999px;padding:8px 14px;font-size:13px;font-weight:800;
+  background:var(--accent);color:var(--on-accent);white-space:nowrap}
+.codebtn:disabled{background:var(--surface2);color:var(--dim)}
+.codetext{flex:1;min-width:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  font-size:11px;line-height:1.45;color:var(--dim);word-break:break-all;-webkit-user-select:all;user-select:all}
+.toast{position:fixed;left:50%;transform:translateX(-50%);z-index:50;max-width:min(92vw,520px);
+  bottom:calc(18px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:var(--text);color:var(--bg);border-radius:14px;padding:11px 16px;font-size:13px;
+  line-height:1.6;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.35);text-align:center}
 footer{margin-top:18px;text-align:center;font-size:11px;line-height:1.7;color:var(--dim)}
 </style>
 </head>
@@ -180,6 +190,7 @@ footer{margin-top:18px;text-align:center;font-size:11px;line-height:1.7;color:va
   </section>
 
   <h2 class="listhead" id="listHead">② 当前版本阵容梯队（选棋子后按匹配度排序）</h2>
+  <p class="note" style="font-size:12px;line-height:1.6;margin:6px 2px 0">每套阵容下方都有「复制阵容码」：复制后进游戏打开<b>队伍规划器 → 粘贴小队</b>即可导入，商店里会标记这套的棋子。码里只有最终棋子（最多 10 名），站位、星级、装备照展开的详情摆。</p>
   <div id="compList"></div>
 
   <section class="card" aria-label="全部解锁任务一览">
@@ -208,9 +219,11 @@ footer{margin-top:18px;text-align:center;font-size:11px;line-height:1.7;color:va
   <footer>
     每次打开自动联网拉 MetaTFT 最新阵容统计（铂金以上对局），拉不到时用内置版（S19 19.2b · 2026-12-31）。<br>
     棋子头像为 S19 官方方形图（CommunityDragon）；部分译名以游戏内显示为准，站位对局中按对手位置微调。<br>
-    🚩 解锁任务为内置 19.2b 条件，阵容详情、棋子角标与「解锁任务一览」里都能看。
+    🚩 解锁任务为内置 19.2b 条件，阵容详情、棋子角标与「解锁任务一览」里都能看。<br>
+    阵容码为官方队伍规划器格式（02 + 10 个棋子槽位 + TFTSet19），按每套最终棋子生成。
   </footer>
 </main>
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
 
 <script>
 "use strict";
@@ -279,6 +292,70 @@ var COST_COLOR = {1:"#9ca3af",2:"#22c55e",3:"#38bdf8",4:"#c084fc",5:"#fbbf24",7:
 var COST_GRADIENT = {1:"linear-gradient(145deg,#4b5563,#9ca3af)",2:"linear-gradient(145deg,#14532d,#22c55e)",
   3:"linear-gradient(145deg,#075985,#38bdf8)",4:"linear-gradient(145deg,#581c87,#c084fc)",5:"linear-gradient(145deg,#92400e,#fbbf24)",7:"linear-gradient(145deg,#881337,#fb7185)"};
 var TIER_SCORE = {"S":6,"S/A":5,"A":3,"B":1};
+
+/* ===== 阵容码：官方队伍规划器格式 02 + 10 个三位十六进制棋子槽位 + TFTSet19（空槽 000）。
+   MetaTFT 接口不返回阵容码字段，故按 S19 棋子编码表用最终棋子生成；编码已与 PivotTFT/PaceStat
+   公布的阵容码逐位核对（如伊芙琳 3fe、奇亚娜 421、贾克斯套 407…413 与公布码一致）。
+   阿卡丽两版本编码不同（K/DA 3ec / 真实伤害 3ea），中文名默认 K/DA，联网阵容按棋子 ID 精确区分。 ===== */
+var PLANNER_ZH = {"亚索": "43d", "伊泽瑞尔": "3ff", "伊芙琳": "3fe", "伊莉丝": "3fd", "佐伊": "445", "佛耶戈": "439", "俄洛伊": "405", "内瑟斯": "44a", "凯南": "40f", "凯尔": "40d", "凯隐": "40e", "加里奥": "400", "努努和威朗普": "41e", "卡尔萨斯": "40b", "卡特琳娜": "40c", "卡莎": "40a", "卡蜜尔": "3f8", "卢锡安": "415", "厄斐琉斯": "3f1", "厄运小姐": "41a", "古拉加斯": "403", "可酷伯": "410", "史密奇": "42a", "吉格斯": "444", "塔莉垭": "42f", "塔里克": "430", "奇亚娜": "421", "奈德丽": "41d", "奎桑提": "411", "奥拉夫": "447", "妮蔻": "41c", "娑娜": "42c", "孙悟空": "43b", "安妮": "3f0", "崔丝塔娜": "434", "崔斯特": "435", "巴德": "3f4", "布隆": "3f6", "希瓦娜": "429", "弗拉基米尔": "43a", "德莱文": "3fa", "悠米": "441", "扎克": "442", "拉克丝": "417", "拉露恩": "3ee", "提伯斯": "433", "提莫": "431", "斯维因": "42d", "李青": "44f", "格温": "404", "格雷福斯": "449", "梅尔": "419", "永恩": "43e", "泽丽": "443", "洛": "448", "洛克": "414", "派克": "420", "烈娜塔·戈拉斯克": "423", "烬": "408", "玛尔扎哈": "418", "瑟提": "428", "璐璐": "416", "盖伦": "401", "约里克": "43f", "纳什男爵": "3f5", "纳尔": "402", "艾克": "3fc", "艾希": "3f2", "芮尔": "422", "芸阿娜": "440", "莉莉娅": "413", "莎弥拉": "425", "莫德凯撒": "44b", "萨勒芬妮": "427", "蒙多医生": "3fb", "蔚": "438", "蕾欧娜": "412", "薇恩": "437", "贝蕾亚": "3f7", "贾克斯": "407", "赛娜": "426", "辛德拉": "42e", "迦娜": "406", "金克丝": "409", "锤石": "432", "阿利斯塔": "3ed", "阿卡丽": "3ec", "阿木木": "3ef", "阿狸": "3e9", "阿萝拉": "3f3", "雷克顿": "424", "霞": "43c", "韦鲁斯": "436"};
+var PLANNER_EN = {"Ahri": "3e9", "AkaliKDA": "3ec", "AkaliTrueDamage": "3ea", "Alistar": "3ed", "Alune": "3ee", "Amumu": "3ef", "Annie": "3f0", "Aphelios": "3f1", "Ashe": "3f2", "Aurora": "3f3", "Bard": "3f4", "BaronNashor": "3f5", "Braum": "3f6", "Briar": "3f7", "Camille": "3f8", "DrMundo": "3fb", "Draven": "3fa", "Ekko": "3fc", "Elise": "3fd", "Evelynn": "3fe", "Ezreal": "3ff", "Galio": "400", "Garen": "401", "Gnar": "402", "Gragas": "403", "Graves": "449", "Gwen": "404", "Illaoi": "405", "Janna": "406", "Jax": "407", "Jhin": "408", "Jinx": "409", "KSante": "411", "KaiSa": "40a", "Karthus": "40b", "Katarina": "40c", "Kayle": "40d", "Kayn": "40e", "Kennen": "40f", "Kobuko": "410", "LeeSin": "44f", "Leona": "412", "Lillia": "413", "Locke": "414", "Lucian": "415", "Lulu": "416", "Lux": "417", "Malzahar": "418", "Mel": "419", "MissFortune": "41a", "Mordekaiser": "44b", "Nasus": "44a", "Neeko": "41c", "Nidalee": "41d", "NunuWillump": "41e", "Olaf": "447", "Pyke": "420", "Qiyana": "421", "Rakan": "448", "Rell": "422", "RenataGlasc": "423", "Renekton": "424", "Samira": "425", "Senna": "426", "SeraphineIndie": "427", "Sett": "428", "Shyvana": "429", "Smeech": "42a", "Sona": "42c", "Swain": "42d", "Syndra": "42e", "Taliyah": "42f", "Taric": "430", "Teemo": "431", "Thresh": "432", "Tibbers": "433", "Tristana": "434", "TwistedFate": "435", "Varus": "436", "Vayne": "437", "Vi": "438", "Viego": "439", "Vladimir": "43a", "Wukong": "43b", "Xayah": "43c", "Yasuo": "43d", "Yone": "43e", "Yorick": "43f", "Yunara": "440", "Yuumi": "441", "Zac": "442", "Zeri": "443", "Ziggs": "444", "Zoe": "445"};
+function plannerHexForApi(api){
+  var key = String(api).replace(/^DA_/,"").replace(/19_/g,"").replace(/_/g,"").replace(/19$/,"");
+  if(key==="Kaisa") key="KaiSa";
+  else if(key==="Nunu") key="NunuWillump";
+  else if(key==="SeraphineRisingStar" || key==="SeraphineSuperstar") key="SeraphineIndie";
+  return PLANNER_EN[key] || null;
+}
+function buildTeamCode(hexes, setId){
+  if(setId && setId!=="TFTSet19") return null;   /* 编码表只适用于 S19，新赛季宁可不给码也不给错码 */
+  var seen = new Set(), slots = [];
+  for(var i=0;i<hexes.length;i++){
+    if(!hexes[i]) return null;
+    if(seen.has(hexes[i])) continue;
+    seen.add(hexes[i]); slots.push(hexes[i]);
+    if(slots.length===10) break;
+  }
+  if(!slots.length) return null;
+  while(slots.length<10) slots.push("000");
+  return "02"+slots.join("")+"TFTSet19";
+}
+function teamCodeForComp(comp){
+  if(comp.teamCode !== undefined) return comp.teamCode;   /* 联网阵容已按棋子 ID 生成 */
+  var names = comp.core.map(function(c){return c.name;})
+    .concat(comp.late.map(function(x){return x.name;}))
+    .concat(comp.roster);
+  return buildTeamCode(names.map(function(n){ return PLANNER_ZH[n] || null; }));
+}
+function codeRowHtml(comp){
+  var code = teamCodeForComp(comp);
+  if(!code)
+    return '<div class="coderow"><button type="button" class="codebtn" disabled>复制阵容码</button>'
+      + '<span class="codetext">当前赛季编码未更新，阵容码暂不可用</span></div>';
+  return '<div class="coderow"><button type="button" class="codebtn" data-action="copycode" data-id="'
+    + esc(comp.id)+'" aria-label="复制阵容'+esc(comp.name)+'的阵容码">📋 复制阵容码</button>'
+    + '<span class="codetext">'+esc(code)+'</span></div>';
+}
+var toastTimer = null;
+function showToast(msg){
+  var t = document.getElementById("toast");
+  t.textContent = msg; t.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(function(){ t.hidden = true; }, 4200);
+}
+function copyText(text){
+  if(navigator.clipboard && navigator.clipboard.writeText)
+    return navigator.clipboard.writeText(text);
+  return new Promise(function(resolve,reject){
+    var ta = document.createElement("textarea");
+    ta.value = text; ta.setAttribute("readonly","");
+    ta.style.position = "fixed"; ta.style.opacity = "0";
+    document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,text.length);
+    var ok = false;
+    try{ ok = document.execCommand("copy"); }catch(e){ ok = false; }
+    ta.remove();
+    if(ok) resolve(); else reject(new Error("copy failed"));
+  });
+}
 
 /* ===== 状态 ===== */
 var sel = new Map();            /* name -> stars(1|2) */
@@ -456,7 +533,7 @@ function renderComps(){
       }).join("") + '</span>';
     if(sel.size && !r.hits.length)
       html += '<span class="note" style="display:block">你的棋子不在这套里，靠版本强度兜底排名。</span>';
-    html += '</button>' + (open ? detailHtml(comp) : "") + '</article>';
+    html += '</button>' + codeRowHtml(comp) + (open ? detailHtml(comp) : "") + '</article>';
     return html;
   }).join("");
 }
@@ -505,6 +582,18 @@ document.addEventListener("click", function(e){
   else if(a==="clear"){ sel.clear(); renderSel(); renderGrid(); renderComps(); }
   else if(a==="cost"){ costFilter = Number(el.getAttribute("data-cost")); renderCosts(); renderGrid(); }
   else if(a==="unlockfilter"){ onlyUnlock = !onlyUnlock; renderCosts(); renderGrid(); }
+  else if(a==="copycode"){
+    var comp = comps.find(function(c){ return c.id===el.getAttribute("data-id"); });
+    var code = comp && teamCodeForComp(comp);
+    if(!code){ showToast("这套阵容码暂不可用，先照详情手动在队伍规划器里选棋子。"); return; }
+    copyText(code).then(function(){
+      el.textContent = "已复制 ✓";
+      setTimeout(function(){ el.textContent = "📋 复制阵容码"; }, 2200);
+      showToast("「"+comp.name+"」阵容码已复制：进游戏打开队伍规划器 → 粘贴小队，即可导入。");
+    }).catch(function(){
+      showToast("自动复制没成功，长按按钮旁边的阵容码手动复制，再去游戏里粘贴小队。");
+    });
+  }
   else if(a==="open"){ var id = el.getAttribute("data-id"); openId = openId===id?null:id; renderComps(); }
   else if(a==="stage"){ stageOf[el.getAttribute("data-id")] = el.getAttribute("data-stage"); renderComps(); }
 });
@@ -525,6 +614,7 @@ document.getElementById("downloadBtn").addEventListener("click", function(){
     var n = clone.querySelector("#"+id); if(n) n.innerHTML = "";
   });
   var st = clone.querySelector("#statusLine"); if(st) st.textContent = "";
+  var tt = clone.querySelector("#toast"); if(tt){ tt.textContent = ""; tt.hidden = true; }
   var pl = clone.querySelector("#patchLine"); if(pl) pl.textContent = "加载阵容数据…";
   var html = "<!doctype html>\n" + clone.outerHTML;
   var a = document.createElement("a");
@@ -637,6 +727,11 @@ function fetchLive(){
               var merged = Object.assign({}, match);
               merged.id="live-"+x.cluster.Cluster; merged.name=name; merged.tier=tier;
               merged.roster=roster; merged.stats=statsOut;
+              var coreNames = match.core.map(function(c){return c.name;});
+              merged.teamCode = buildTeamCode(rosterApi.slice().sort(function(a,b){
+                var ia=coreNames.indexOf(zh(a)), ib=coreNames.indexOf(zh(b));
+                return ((ia<0?99:ia)-(ib<0?99:ib)) || (costOf(b)-costOf(a));
+              }).map(plannerHexForApi), clusterInfo.cluster_info.tft_set);
               merged.liveNote="阵容与名次为最新，站位/装备为内置补齐";
               return merged;
             }
@@ -688,13 +783,24 @@ function fetchLive(){
             for(var i=0;i<levels.length;i++){
               var opts = (source[levels[i]]||[]).slice().sort(function(a,b){return b.count-a.count;});
               var top = opts[0], list = top && (top.units_list || top.unit_list);
-              if(list) return placeUnits(Array.from(new Set(list.split("&").filter(Boolean))), d, zh, costOf);
+              if(list){
+                var api = Array.from(new Set(list.split("&").filter(Boolean)));
+                return {placed:placeUnits(api, d, zh, costOf), api:api};
+              }
             }
-            return placeUnits(rosterApi.slice(0,8), d, zh, costOf);
+            var fallback = rosterApi.slice(0,8);
+            return {placed:placeUnits(fallback, d, zh, costOf), api:fallback};
           }
-          var late = boardAt(["9","8","10","7"], d.options);
-          var mid = boardAt(["7","6","8"], d.options);
-          var early = boardAt(["4","5","6"], d.early_options);
+          var lateBoard = boardAt(["9","8","10","7"], d.options);
+          var late = lateBoard.placed;
+          var mid = boardAt(["7","6","8"], d.options).placed;
+          var early = boardAt(["4","5","6"], d.early_options).placed;
+          /* 阵容码用最终棋盘棋子（核心在前、其余按费用降序，最多 10 名） */
+          var codeUnits = lateBoard.api.length>=7 ? lateBoard.api : rosterApi;
+          var teamCode = buildTeamCode(codeUnits.slice().sort(function(a,b){
+            var ia=coreApi.indexOf(a), ib=coreApi.indexOf(b);
+            return ((ia<0?99:ia)-(ib<0?99:ib)) || (costOf(b)-costOf(a));
+          }).map(plannerHexForApi), clusterInfo.cluster_info.tft_set);
           var leveling = d.levels.filter(function(l){return l.stage && l.level>=5;})
             .sort(function(a,b){return a.level-b.level;})
             .map(function(l){ return l.stage+"-"+l.round+" 升"+l.level; });
@@ -719,7 +825,7 @@ function fetchLive(){
             components:match?match.components:[], hex:match?match.hex:[],
             entry:match?match.entry:("开局拿到"+core.map(function(c){return c.name;}).join("、")
               +"（尤其2星）或"+zh(nameParts[0]||"")+"羁绊牌顺时转入。"),
-            stats:statsOut,
+            stats:statsOut, teamCode:teamCode,
             liveNote:match?undefined:"海克斯/散件优先级暂无最新数据"
           };
         });
