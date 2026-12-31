@@ -1,0 +1,649 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="theme-color" content="#14162e">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="云顶阵容助手">
+<link rel="icon" href="data:,">
+<title>云顶之弈阵容助手</title>
+<style>
+:root{
+  --bg:#eef0f7; --surface:#ffffff; --surface2:#e7eaf4; --text:#171a2e; --dim:#5b6079;
+  --border:#d8dcea; --accent:#7c3aed; --on-accent:#ffffff; --warn-bg:#fef3c7; --warn-text:#92400e;
+  --shadow:0 1px 4px rgba(23,26,46,.10);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0d0f1f; --surface:#171a30; --surface2:#20243f; --text:#eef0ff; --dim:#9aa0c3;
+    --border:#2b3054; --accent:#a78bfa; --on-accent:#17102e; --warn-bg:#3a2c07; --warn-text:#fcd34d;
+    --shadow:0 1px 4px rgba(0,0,0,.45);
+  }
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei","Noto Sans SC",sans-serif;
+  padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:36px;-webkit-tap-highlight-color:transparent}
+input{font:inherit}
+main{max-width:860px;margin:0 auto;padding:14px 12px 40px}
+header .row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
+h1{font-size:21px;line-height:1.25;margin:2px 0 0;font-weight:800}
+.patch{margin:5px 0 0;font-size:12px;color:var(--dim);line-height:1.5}
+.headbtns{display:flex;flex-direction:column;gap:6px;flex-shrink:0}
+.btn{border-radius:999px;padding:8px 14px;font-size:13px;font-weight:700;background:var(--accent);color:var(--on-accent);white-space:nowrap}
+.btn:disabled{opacity:.5}
+.btn.ghost{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.status{margin:8px 0 0;font-size:12px;color:var(--dim);min-height:16px}
+section.card{background:var(--surface);border-radius:16px;padding:12px;box-shadow:var(--shadow);margin-top:12px}
+.cardhead{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h2{font-size:15px;margin:0;font-weight:800}
+h2 .n{color:var(--accent)}
+.toggle{color:var(--dim);font-size:13px;padding:6px 8px}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.chip{display:inline-flex;align-items:center;gap:5px;border:1.5px solid var(--accent);border-radius:999px;
+  padding:2px 4px 2px 6px;font-size:13px;font-weight:600}
+.chip img{width:24px;height:24px;border-radius:50%;object-fit:cover;display:block}
+.chip .star{border-radius:999px;padding:4px 8px;font-size:12px;background:var(--surface2);color:var(--dim);min-height:32px}
+.chip .star.on{background:#fbbf24;color:#000;font-weight:800}
+.chip .x{color:var(--dim);padding:4px 6px;min-height:32px}
+.chip.clear{border-color:var(--border);color:var(--dim);padding:4px 12px}
+.search{width:100%;margin-top:12px;border:0;border-radius:12px;background:var(--surface2);color:var(--text);
+  padding:11px 12px;font-size:15px;outline:none}
+.costs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.costs button{border-radius:999px;padding:7px 14px;font-size:13px;font-weight:700;background:var(--surface2);color:var(--dim)}
+.costs button.on{background:var(--accent);color:var(--on-accent)}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:12px}
+@media(min-width:640px){.grid{grid-template-columns:repeat(6,1fr)}}
+.champ{padding:0;border-radius:12px;overflow:hidden;text-align:center;background:var(--surface2);
+  outline:3px solid transparent;outline-offset:-3px;min-height:0}
+.champ.picked{outline-color:var(--accent)}
+.champ .pic{position:relative;display:block;aspect-ratio:1/1;background:#23264a}
+.champ .pic img{width:100%;height:100%;object-fit:contain;display:block}
+.champ .fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;
+  color:#fff;font-size:20px;font-weight:800;padding:4px}
+.champ .cost{position:absolute;left:0;bottom:0;border-radius:0 8px 0 0;padding:1px 6px;
+  font-size:11px;font-weight:800;color:#000}
+.champ .check{position:absolute;right:4px;top:4px;background:var(--accent);color:var(--on-accent);
+  border-radius:999px;padding:1px 7px;font-size:11px;font-weight:800}
+.champ .stars{position:absolute;right:4px;bottom:4px;background:#fbbf24;color:#000;border-radius:999px;
+  padding:0 5px;font-size:11px;font-weight:800}
+.champ .nm{display:block;padding:5px 2px 1px;font-size:13px;line-height:1.2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.champ.picked .nm{font-weight:800}
+.champ .tr{display:block;padding:0 2px 6px;font-size:10px;color:var(--dim);line-height:1.25;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{padding:18px 0;text-align:center;color:var(--dim);font-size:14px}
+.listhead{margin:20px 2px 0;font-size:15px;font-weight:800}
+.comp{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);margin-top:10px;overflow:hidden}
+.comp.top{outline:2.5px solid var(--accent);outline-offset:-2.5px}
+.comphead{display:block;width:100%;text-align:left;padding:12px;min-height:0}
+.comphead .row{display:flex;align-items:center;gap:9px}
+.tier{flex-shrink:0;width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;
+  font-size:14px;font-weight:800;background:var(--surface2);color:var(--dim)}
+.tier.s{background:linear-gradient(135deg,#d946ef,#6366f1);color:#fff}
+.comphead .mid{flex:1;min-width:0}
+.comphead .name{font-size:16px;font-weight:800;display:flex;align-items:baseline;gap:7px;flex-wrap:wrap}
+.style{border-radius:999px;background:var(--surface2);color:var(--dim);padding:2px 8px;font-size:11px;font-weight:600}
+.match{color:var(--accent);font-size:13px}
+.core{margin-top:3px;font-size:12px;color:var(--dim);line-height:1.5}
+.chev{color:var(--dim);flex-shrink:0}
+.bar{height:6px;border-radius:999px;background:var(--surface2);overflow:hidden;margin-top:9px}
+.bar i{display:block;height:100%;border-radius:999px;background:linear-gradient(90deg,#d946ef,#818cf8)}
+.roster{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+.rchip{display:inline-flex;align-items:center;gap:5px;border-radius:8px;background:var(--surface2);
+  padding:3px 8px 3px 3px;font-size:12px}
+.rchip img{width:26px;height:26px;border-radius:6px;object-fit:cover;display:block}
+.rchip .c{width:18px;height:18px;border-radius:5px;display:flex;align-items:center;justify-content:center;
+  font-size:10px;font-weight:800;color:#000;flex-shrink:0}
+.rchip.picked{background:var(--accent);color:var(--on-accent);font-weight:700}
+.note{margin-top:7px;font-size:11px;color:var(--dim)}
+.detail{border-top:1px solid var(--border);padding:10px 12px 14px;font-size:13px;line-height:1.65}
+.detail p{margin:4px 0}
+.unlock{background:var(--warn-bg);color:var(--warn-text);border-radius:10px;padding:7px 10px;margin-top:8px}
+.detail h4{margin:14px 0 0;font-size:12px;color:var(--dim);font-weight:700}
+.stages{display:flex;gap:6px;margin-top:7px}
+.stages button{flex:1;border-radius:10px;padding:9px 0;font-size:14px;font-weight:700;background:var(--surface2);color:var(--dim)}
+.stages button.on{background:var(--accent);color:var(--on-accent)}
+.board{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-top:8px}
+.cell{border-radius:8px;background:var(--surface2);overflow:hidden;text-align:center}
+.cell.emptycell{opacity:.35}
+.cell.picked{outline:2.5px solid var(--accent);outline-offset:-2.5px}
+.cell .pic{position:relative;display:block;aspect-ratio:1/1;background:#23264a}
+.cell .pic img{width:100%;height:100%;object-fit:contain;display:block}
+.cell .fallback{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:13px;padding:2px}
+.cell .nm{display:block;padding:2px 0 3px;font-size:10px;font-weight:700;line-height:1.15;
+  white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.steps{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-top:7px}
+.step{border-radius:8px;background:var(--surface2);padding:5px 9px;font-size:12px;font-weight:600}
+.arrow{color:var(--dim)}
+.dim{color:var(--dim)}
+.itemrow{display:flex;gap:9px;align-items:flex-start;background:var(--surface2);border-radius:10px;padding:8px 10px;margin-top:6px}
+.itemrow img{width:40px;height:40px;border-radius:8px;object-fit:cover;flex-shrink:0;display:block}
+details.deploy{background:var(--surface);border-radius:16px;box-shadow:var(--shadow);margin-top:16px;padding:4px 14px}
+details.deploy summary{cursor:pointer;font-weight:800;font-size:14px;padding:12px 0;min-height:36px}
+details.deploy ol{margin:0 0 12px;padding-left:20px;font-size:13px;line-height:1.9;color:var(--dim)}
+details.deploy b{color:var(--text)}
+footer{margin-top:18px;text-align:center;font-size:11px;line-height:1.7;color:var(--dim)}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <div class="row">
+      <div>
+        <h1>开局拿到啥棋子，这局就玩啥</h1>
+        <p class="patch" id="patchLine">加载阵容数据…</p>
+      </div>
+      <div class="headbtns">
+        <button type="button" class="btn" id="refreshBtn" aria-label="立即拉取最新阵容数据">↻ 拉最新</button>
+        <button type="button" class="btn ghost" id="downloadBtn" aria-label="下载单文件 HTML，用于部署到 GitHub Pages">⬇ 下载单文件</button>
+      </div>
+    </div>
+    <p class="status" id="statusLine" role="status"></p>
+  </header>
+
+  <section class="card" aria-label="选择开局棋子">
+    <div class="cardhead">
+      <h2>① 点选你的开局棋子 <span class="n" id="selCount"></span></h2>
+      <button type="button" class="toggle" id="pickerToggle" aria-label="收起或展开棋子选择器">收起 ▲</button>
+    </div>
+    <div class="chips" id="selChips"></div>
+    <div id="pickerBody">
+      <input class="search" id="search" type="search" aria-label="搜索棋子或羁绊" placeholder="搜棋子 / 羁绊，如：奇亚娜、护卫">
+      <div class="costs" id="costs" role="group" aria-label="按费用筛选"></div>
+      <div class="grid" id="champGrid"></div>
+      <p class="empty" id="gridEmpty" hidden>没找到这个棋子，换个名字试试。</p>
+    </div>
+  </section>
+
+  <h2 class="listhead" id="listHead">② 当前版本阵容梯队（选棋子后按匹配度排序）</h2>
+  <div id="compList"></div>
+
+  <details class="deploy">
+    <summary>部署到 GitHub Pages（加到手机桌面）</summary>
+    <ol>
+      <li>点右上角 <b>「⬇ 下载单文件」</b>，得到 <b>index.html</b>（就是这个页面本身，一个文件搞定）。</li>
+      <li>打开 GitHub，新建一个 <b>Public</b> 仓库（名字随意，如 <b>tft-helper</b>），把 index.html 上传到仓库根目录。</li>
+      <li>仓库 <b>Settings → Pages</b>，Source 选 <b>Deploy from a branch</b>，Branch 选 <b>main / (root)</b>，点 Save。</li>
+      <li>等一两分钟，打开 <b>https://你的用户名.github.io/仓库名/</b> 就是你的阵容助手。</li>
+      <li>iPhone 用 Safari 打开这个链接 → 分享 → <b>「添加到主屏幕」</b>，桌面图标点开即用；每次打开自动拉最新阵容，不用再更新文件。</li>
+    </ol>
+  </details>
+
+  <footer>
+    每次打开自动联网拉 MetaTFT 最新阵容统计（铂金以上对局），拉不到时用内置版（S19 19.2b · 2026-12-31）。<br>
+    棋子头像为 S19 官方方形图（CommunityDragon）；部分译名以游戏内显示为准，站位对局中按对手位置微调。
+  </footer>
+</main>
+
+<script>
+"use strict";
+/* ===== 内置数据：S19《棱彩巡演》19.2b（2026-12-31），联网失败时兜底 ===== */
+var IMG_BASE = "https://raw.communitydragon.org/latest/game/tft/plugins/gamefeatures/set_19/content/champions/";
+var BUILTIN_CHAMPS = [{"name": "伊莉丝", "cost": 1, "traits": ["离子火花", "主唱"], "img": "elise/ui/t_19_elise_mobile.png"}, {"name": "佐伊", "cost": 1, "traits": ["海之歌", "法师"], "img": "zoe/ui/t_19_zoe_mobile.png"}, {"name": "凯南", "cost": 1, "traits": ["真实伤害", "护卫"], "img": "kennen/ui/t_19_kennen_mobile.png"}, {"name": "凯隐", "cost": 1, "traits": ["心之钢", "舞者"], "img": "kayn/ui/t_19_kayn_mobile.png"}, {"name": "卡特琳娜", "cost": 1, "traits": ["古典乐", "舞者"], "img": "katarina/ui/t_19_katarina_mobile.png"}, {"name": "可酷伯", "cost": 1, "traits": ["高能流行", "主唱"], "img": "kobuko/ui/t_19_kobuko_mobile.png"}, {"name": "吉格斯", "cost": 1, "traits": ["高能流行", "法师", "迅击鼓手"], "img": "ziggs/ui/t_19_ziggs_mobile.png"}, {"name": "塔里克", "cost": 1, "traits": ["海之歌", "主宰"], "img": "taric/ui/t_19_taric_mobile.png"}, {"name": "奥拉夫", "cost": 1, "traits": ["五杀乐队", "摇滚恶魔", "主宰"], "img": "olaf/ui/t_19_olaf_mobile.png"}, {"name": "妮蔻", "cost": 1, "traits": ["K/DA", "安可", "天才"], "img": "neeko/ui/t_19_neeko_mobile.png"}, {"name": "瑟提", "cost": 1, "traits": ["心之钢", "主唱"], "img": "sett/ui/t_19_sett_mobile.png"}, {"name": "纳尔", "cost": 1, "traits": ["五杀乐队", "花式射手"], "img": "gnar/ui/t_19_gnar_mobile.png"}, {"name": "芸阿娜", "cost": 1, "traits": ["离子火花", "迅击鼓手"], "img": "yunara/ui/t_19_yunara_mobile.png"}, {"name": "莉莉娅", "cost": 1, "traits": ["K/DA", "护卫"], "img": "lillia/ui/t_19_lillia_mobile.png"}, {"name": "韦鲁斯", "cost": 1, "traits": ["摇滚恶魔", "安可"], "img": "varus/ui/t_19_varus_mobile.png"}, {"name": "伊泽瑞尔", "cost": 2, "traits": ["心之钢", "安可"], "img": "ezreal/ui/t_19_ezreal_mobile.png"}, {"name": "俄洛伊", "cost": 2, "traits": ["大触打击乐", "主唱"], "img": "illaoi/ui/t_19_illaoi_mobile.png"}, {"name": "内瑟斯", "cost": 2, "traits": ["古典乐", "护卫"], "img": "nasus/ui/t_19_nasus_mobile.png"}, {"name": "卡尔萨斯", "cost": 2, "traits": ["五杀乐队", "法师"], "img": "karthus/ui/t_19_karthus_mobile.png"}, {"name": "卡蜜尔", "cost": 2, "traits": ["摇滚恶魔", "舞者"], "img": "camille_/ui/t_19_camille_mobile.png"}, {"name": "卢锡安", "cost": 2, "traits": ["爵士乐", "音乐制作人", "安可"], "img": "lucian/ui/t_19_lucian_mobile.png"}, {"name": "古拉加斯", "cost": 2, "traits": ["K/DA", "主宰"], "img": "gragas/ui/t_19_gragas_mobile.png"}, {"name": "奇亚娜", "cost": 2, "traits": ["真实伤害", "非主流"], "img": "qiyana/ui/t_19_qiyana_mobile.png"}, {"name": "安妮", "cost": 2, "traits": ["离子火花", "法师", "主宰"], "img": "annie/ui/t_19_annie_mobile.png"}, {"name": "崔丝塔娜", "cost": 2, "traits": ["高能流行", "音乐制作人"], "img": "tristana/ui/t_19_tristana_mobile.png"}, {"name": "拉克丝", "cost": 2, "traits": ["离子火花", "天才"], "img": "lux/ui/t_19_lux_mobile.png"}, {"name": "烈娜塔·戈拉斯克", "cost": 2, "traits": ["古典乐", "编舞师"], "img": "renataglasc/ui/adjusted/t_set19_renata_mobile_adj_512x512.png"}, {"name": "璐璐", "cost": 2, "traits": ["高能流行", "编舞师"], "img": "lulu/ui/t_19_lulu_mobile.png"}, {"name": "艾希", "cost": 2, "traits": ["海之歌", "迅击鼓手"], "img": "ashe/ui/t_19_ashe_mobile.png"}, {"name": "莎弥拉", "cost": 2, "traits": ["古典乐", "非主流", "花式射手"], "img": "samira/ui/adjusted/t_set19_samira_mobile_adj_512x512.png"}, {"name": "萨勒芬妮", "cost": 2, "traits": ["独立音乐人"], "img": "seraphine/ui/t_set19_seraphinef1_photoshop_mobile_512x512.png"}, {"name": "贾克斯", "cost": 2, "traits": ["电子舞曲", "护卫", "迅击鼓手"], "img": "jax/ui/t_19_jax_mobile.png"}, {"name": "雷克顿", "cost": 2, "traits": ["海之歌", "主唱"], "img": "renekton/ui/t_19_renekton_mobile.png"}, {"name": "伊芙琳", "cost": 3, "traits": ["K/DA", "非主流"], "img": "evelynn/ui/t_19_evelynn_mobile.png"}, {"name": "佛耶戈", "cost": 3, "traits": ["五杀乐队", "编舞师", "舞者"], "img": "viego/ui/t_19_viego_mobile.png"}, {"name": "加里奥", "cost": 3, "traits": ["爵士乐", "主唱"], "img": "galio/ui/t_19_galio_mobile.png"}, {"name": "卡莎", "cost": 3, "traits": ["K/DA", "花式射手"], "img": "kaisa/ui/t_19_kaisa_mobile.png"}, {"name": "奎桑提", "cost": 3, "traits": ["心之钢", "护卫"], "img": "ksante/ui/t_19_ksante_mobile.png"}, {"name": "巴德", "cost": 3, "traits": ["爵士乐", "迅击鼓手"], "img": "bard/ui/t_19_bard_mobile.png"}, {"name": "布隆", "cost": 3, "traits": ["大触打击乐", "主宰"], "img": "braum/ui/t_19_braum_mobile.png"}, {"name": "德莱文", "cost": 3, "traits": ["大触打击乐", "花式射手"], "img": "draven/ui/t_19_draven_mobile.png"}, {"name": "提伯斯", "cost": 3, "traits": ["离子火花", "护卫"], "img": "tibbers/ui/t_19_tibbers_mobile.png"}, {"name": "斯维因", "cost": 3, "traits": ["摇滚恶魔", "法师", "主唱"], "img": "swain/ui/t_19_swain_mobile.png"}, {"name": "玛尔扎哈", "cost": 3, "traits": ["作曲家", "天才"], "img": "malzahar/ui/t_19_malzahar_mobile.png"}, {"name": "艾克", "cost": 3, "traits": ["真实伤害", "主宰", "天才"], "img": "ekko/ui/t_19_ekko_mobile.png"}, {"name": "贝蕾亚", "cost": 3, "traits": ["离子火花", "舞者"], "img": "briar/ui/t_19_briar_mobile.png"}, {"name": "赛娜", "cost": 3, "traits": ["真实伤害", "音乐制作人"], "img": "senna/ui/t_19_senna_mobile.png"}, {"name": "辛德拉", "cost": 3, "traits": ["海之歌", "编舞师"], "img": "syndra/ui/t_19_syndra_mobile.png"}, {"name": "阿木木", "cost": 3, "traits": ["EMO"], "img": "amumu/ui/t_19_amumu_mobile.png"}, {"name": "亚索", "cost": 4, "traits": ["真实伤害", "舞者"], "img": "yasuo/ui/t_19_yasuo_mobile.png"}, {"name": "凯尔", "cost": 4, "traits": ["五杀乐队", "迅击鼓手"], "img": "kayle/ui/t_19_kayle_mobile.png"}, {"name": "孙悟空", "cost": 4, "traits": ["国风"], "img": "wukong/ui/t_19_wukong_mobile.png"}, {"name": "希瓦娜", "cost": 4, "traits": ["离子火花", "主唱"], "img": "shyvana/ui/t_19_shyvana_mobile.png"}, {"name": "悠米", "cost": 4, "traits": ["大触打击乐", "安可"], "img": "yuumi/ui/t_19_yuumi_mobile.png"}, {"name": "扎克", "cost": 4, "traits": ["海之歌", "主宰"], "img": "zac/ui/t_19_zac_mobile.png"}, {"name": "拉露恩", "cost": 4, "traits": ["心之钢", "经纪人", "天才"], "img": "alune/ui/t_19_alune_mobile.png"}, {"name": "格雷福斯", "cost": 4, "traits": ["海之歌", "非主流"], "img": "graves/ui/t_19_graves_mobile.png"}, {"name": "梅尔", "cost": 4, "traits": ["R&B", "法师"], "img": "mel/ui/t_19_mel_mobile.png"}, {"name": "永恩", "cost": 4, "traits": ["心之钢", "舞者"], "img": "yone/ui/t_19_yone_mobile.png"}, {"name": "洛克", "cost": 4, "traits": ["摇滚恶魔", "迅击鼓手"], "img": "locke/ui/t_19_locke_mobile.png"}, {"name": "烬", "cost": 4, "traits": ["古典乐", "安可"], "img": "jhin/ui/t_19_jhin_mobile.png"}, {"name": "盖伦", "cost": 4, "traits": ["合成器浪潮", "编舞师"], "img": "garen/ui/t_19_garen_mobile.png"}, {"name": "约里克", "cost": 4, "traits": ["五杀乐队", "主宰"], "img": "yorick/ui/t_19_yorick_mobile.png"}, {"name": "蕾欧娜", "cost": 4, "traits": ["K/DA", "护卫", "经纪人"], "img": "leona/ui/t_19_leona_mobile.png"}, {"name": "薇恩", "cost": 4, "traits": ["摇滚恶魔", "花式射手"], "img": "vayne/ui/t_19_vayne_mobile.png"}, {"name": "金克丝", "cost": 4, "traits": ["离子火花", "音乐制作人"], "img": "jinx/ui/t_19_jinx_mobile.png"}, {"name": "锤石", "cost": 4, "traits": ["古典乐", "主唱"], "img": "thresh/ui/t_19_thresh_mobile.png"}, {"name": "阿利斯塔", "cost": 4, "traits": ["乡村音乐"], "img": "alistar/ui/t_19_alistar_mobile.png"}, {"name": "阿狸", "cost": 4, "traits": ["K/DA", "编舞师"], "img": "ahri/ui/t_19_ahri_mobile.png"}, {"name": "阿萝拉", "cost": 4, "traits": ["离子火花", "非主流"], "img": "aurora/ui/t_19_aurora_mobile.png"}, {"name": "霞", "cost": 4, "traits": ["国风", "音乐制作人"], "img": "xayah/ui/t_19_xayah_mobile.png"}, {"name": "努努和威朗普", "cost": 5, "traits": ["迪斯科", "主唱"], "img": "nunu/ui/t_19_nunu_mobile.png"}, {"name": "厄斐琉斯", "cost": 5, "traits": ["心之钢"], "img": "aphelios/ui/t_19_aphelios_mobile.png"}, {"name": "厄运小姐", "cost": 5, "traits": ["8比特音乐", "音乐制作人"], "img": "missfortune/ui/t_19_missfortune_mobile.png"}, {"name": "史密奇", "cost": 5, "traits": ["爵士乐", "舞者"], "img": "smeech/ui/t_19_smeech_mobile.png"}, {"name": "塔莉垭", "cost": 5, "traits": ["海之歌", "安可"], "img": "taliyah/ui/t_19_taliyah_mobile.png"}, {"name": "奈德丽", "cost": 5, "traits": ["马里亚奇", "编舞师"], "img": "nidalee/ui/t_19_nidalee_mobile.png"}, {"name": "娑娜", "cost": 5, "traits": ["音乐总监", "合奏"], "img": "sona/ui/t_sona19_base_mobile.png"}, {"name": "崔斯特", "cost": 5, "traits": ["探戈", "花式射手"], "img": "twisted_fate/ui/t_19_twistedfate_mobile.png"}, {"name": "弗拉基米尔", "cost": 5, "traits": ["古典乐", "法师"], "img": "vladimir/ui/t_19_vladimir_mobile.png"}, {"name": "提莫", "cost": 5, "traits": ["高能流行", "气氛大王"], "img": "teemo/ui/t_19_teemo_mobile.png"}, {"name": "李青", "cost": 5, "traits": ["国风"], "img": "leesin/ui/t_19_leesin_mobile.png"}, {"name": "格温", "cost": 5, "traits": ["离子火花", "灵罗吉他"], "img": "gwen/ui/t_19_gwen_mobile.png"}, {"name": "泽丽", "cost": 5, "traits": ["哥特", "迅击鼓手"], "img": "zeri/ui/t_19_zeri_mobile.png"}, {"name": "洛", "cost": 5, "traits": ["幻翎BOYS", "编舞师"], "img": "rakan/ui/t_19_rakan_mobile.png"}, {"name": "派克", "cost": 5, "traits": ["摇滚恶魔", "非主流"], "img": "pyke/ui/t_19_pyke_mobile.png"}, {"name": "纳什男爵", "cost": 5, "traits": ["一只怪乐团"], "img": "baronnashor/ui/t_19_baronnashor_mobile.png"}, {"name": "芮尔", "cost": 5, "traits": ["R&B", "节奏大师"], "img": "rell/ui/t_19_rell_mobile.png"}, {"name": "莫德凯撒", "cost": 5, "traits": ["五杀乐队"], "img": "mordekaiser/ui/t_19_mordekaiser_mobile.png"}, {"name": "蒙多医生", "cost": 5, "traits": ["唱片大亨", "经纪人"], "img": "drmundo/ui/t_19_drmundo_mobile.png"}, {"name": "蔚", "cost": 5, "traits": ["电子舞曲", "主宰"], "img": "vi/ui/t_19_vi_mobile.png"}, {"name": "迦娜", "cost": 5, "traits": ["乐风仙子", "国风", "天才"], "img": "janna/ui/t_19_janna_mobile.png"}, {"name": "阿卡丽", "cost": 5, "traits": ["K/DA"], "img": "akali_kda/ui/t_set19_akali_mobile_512x512.png"}];
+var BUILTIN = {"meta":{"patch":"S19《棱彩巡演》19.2b","dataDate":"2026-12-31","source":"Gemini 汇总 MetaTFT / OP.GG / Mobalytics"},"comps":[{"id":"qiyana","name":"非主流奇亚娜","tier":"S","style":"6级慢D","core":[{"name":"奇亚娜","role":"主C·追三星"},{"name":"伊芙琳","role":"副C"},{"name":"古拉加斯","role":"主坦·追三星"}],"roster":["凯南","奇亚娜","古拉加斯","伊芙琳","艾克","奎桑提","格雷福斯","阿萝拉"],"unlock":[],"early":[{"name":"奇亚娜","row":1,"col":2},{"name":"凯南","row":1,"col":3},{"name":"古拉加斯","row":1,"col":4},{"name":"莉莉娅","row":1,"col":5}],"mid":[{"name":"奇亚娜","row":1,"col":2},{"name":"凯南","row":1,"col":3},{"name":"古拉加斯","row":1,"col":4},{"name":"艾克","row":1,"col":5},{"name":"奎桑提","row":1,"col":6},{"name":"伊芙琳","row":2,"col":2}],"late":[{"name":"奇亚娜","row":1,"col":2},{"name":"凯南","row":1,"col":3},{"name":"古拉加斯","row":1,"col":4},{"name":"艾克","row":1,"col":5},{"name":"奎桑提","row":1,"col":6},{"name":"伊芙琳","row":2,"col":2},{"name":"格雷福斯","row":2,"col":3},{"name":"阿萝拉","row":4,"col":1}],"leveling":["2-1 不买经验","3-1 升5","3-2 升6慢D","约5-1 升7","5-5 升8"],"roll":"6级卡50金慢D，追奇亚娜、古拉加斯三星；三星后再升人口补格雷福斯、阿萝拉。","items":[{"champ":"奇亚娜","role":"主C","best":["夜刃","正义之手","死亡之刃"],"alt":["血手","轻语"]},{"champ":"古拉加斯","role":"主坦","best":["石像鬼石板甲","狂徒铠甲","冕卫"],"alt":["振奋盔甲","日炎斗篷"]},{"champ":"伊芙琳","role":"副C","best":["珠光护手","灭世者的死亡之帽","正义之手"],"alt":["海克斯科技枪刃","虚空之杖"]}],"components":["拳套","暴风大剑","女神之泪","锁子甲"],"hex":["非主流纹章/之心","经济类（利滚利/对冲基金）","战力类（珠光莲花/利刃华尔兹）"],"entry":"开局拿到奇亚娜（尤其2星）或古拉加斯、拳套/大剑散件顺时直接转入；2费卡来得早是关键。"},{"id":"jax","name":"护卫贾克斯萨勒芬妮","tier":"S","style":"6级慢D","core":[{"name":"贾克斯","role":"主C·追三星"},{"name":"萨勒芬妮","role":"副C·需解锁"},{"name":"内瑟斯","role":"主坦·追三星"},{"name":"蔚","role":"后期大核"}],"roster":["莉莉娅","凯南","贾克斯","内瑟斯","萨勒芬妮","奎桑提","蕾欧娜","蔚"],"unlock":["萨勒芬妮：2阶段选秀前刷新商店4次解锁"],"early":[{"name":"凯南","row":1,"col":3},{"name":"内瑟斯","row":1,"col":4},{"name":"莉莉娅","row":1,"col":5},{"name":"贾克斯","row":2,"col":4}],"mid":[{"name":"凯南","row":1,"col":2},{"name":"内瑟斯","row":1,"col":4},{"name":"奎桑提","row":1,"col":5},{"name":"莉莉娅","row":1,"col":6},{"name":"贾克斯","row":2,"col":4},{"name":"萨勒芬妮","row":4,"col":7}],"late":[{"name":"凯南","row":1,"col":1},{"name":"莉莉娅","row":1,"col":2},{"name":"内瑟斯","row":1,"col":4},{"name":"蕾欧娜","row":1,"col":5},{"name":"奎桑提","row":1,"col":6},{"name":"蔚","row":1,"col":7},{"name":"贾克斯","row":2,"col":4},{"name":"萨勒芬妮","row":4,"col":7}],"leveling":["3-2 升6卡50慢D","5-1 升7","5-5 升8"],"roll":"6级卡50金慢D追贾克斯、内瑟斯、萨勒芬妮三星；记得2阶段选秀前刷商店4次解锁萨勒芬妮。","items":[{"champ":"贾克斯","role":"主C","best":["青龙刀","泰坦的坚决","饮血剑"],"alt":["血手","正义之手","水银"]},{"champ":"内瑟斯","role":"主坦","best":["冕卫","振奋盔甲","石像鬼石板甲"],"alt":["狂徒铠甲","日炎斗篷"]},{"champ":"萨勒芬妮","role":"副C","best":["鬼书","虚空之杖","青龙刀"],"alt":["珠光护手","蓝霸符"]}],"components":["反曲之弓","暴风大剑","女神之泪","锁子甲"],"hex":["护卫纹章/之心","经济类（利滚利）","战力类（飞升/珠光莲花）"],"entry":"开局贾克斯、内瑟斯来得早，或拿到弓+大剑散件时转入；别忘了解锁萨勒芬妮的刷商店任务。"},{"id":"draven","name":"花式射手德莱文卡莎","tier":"S","style":"7级慢D","core":[{"name":"德莱文","role":"主C·追三星"},{"name":"卡莎","role":"副C·追三星"},{"name":"布隆","role":"主坦·追三星"},{"name":"薇恩","role":"后期补强"},{"name":"崔斯特","role":"后期补强"}],"roster":["奥拉夫","俄洛伊","布隆","斯维因","德莱文","卡莎","薇恩","崔斯特"],"unlock":[],"early":[{"name":"伊莉丝","row":1,"col":3},{"name":"俄洛伊","row":1,"col":4},{"name":"纳尔","row":1,"col":5},{"name":"德莱文","row":4,"col":1}],"mid":[{"name":"俄洛伊","row":1,"col":2},{"name":"布隆","row":1,"col":4},{"name":"艾克","row":1,"col":5},{"name":"斯维因","row":1,"col":6},{"name":"德莱文","row":4,"col":1},{"name":"卡莎","row":4,"col":7}],"late":[{"name":"奥拉夫","row":1,"col":2},{"name":"俄洛伊","row":1,"col":3},{"name":"布隆","row":1,"col":4},{"name":"斯维因","row":1,"col":6},{"name":"德莱文","row":4,"col":1},{"name":"崔斯特","row":4,"col":2},{"name":"薇恩","row":4,"col":6},{"name":"卡莎","row":4,"col":7}],"leveling":["2-1 升4","2-5 升5","3-2 升6","4-1 升7卡50慢D","5-5 升8"],"roll":"7级卡50金慢D追德莱文、卡莎、布隆三星；三星后升8补薇恩、崔斯特。","items":[{"champ":"德莱文","role":"主C","best":["无尽之刃","青龙刀","死亡之刃"],"alt":["巨人杀手","轻语"]},{"champ":"卡莎","role":"副C","best":["海妖之怒","轻语","死亡之刃"],"alt":["无尽之刃","巨人杀手"]},{"champ":"布隆","role":"主坦","best":["石像鬼石板甲","狂徒铠甲","振奋盔甲"],"alt":["冕卫","日炎斗篷"]}],"components":["暴风大剑","拳套","反曲之弓","巨人腰带"],"hex":["花式射手纹章/之心","经济类（对冲基金）","战力类（珠光莲花/飞升）"],"entry":"开局德莱文、纳尔、俄洛伊顺，或大剑/拳套散件多时转入；3费卡胡牌是启动信号。"},{"id":"kayle","name":"爵士迅击凯尔","tier":"S","style":"速8转9","core":[{"name":"凯尔","role":"主C·需解锁"},{"name":"约里克","role":"主坦"},{"name":"史密奇","role":"后期大核·需解锁"}],"roster":["奥拉夫","巴德","加里奥","斯维因","凯尔","约里克","洛克","梅尔","史密奇"],"unlock":["凯尔：7级且场上有4名五杀乐队/迅击鼓手解锁","史密奇：9级且9羁绊解锁"],"early":[{"name":"奥拉夫","row":1,"col":3},{"name":"安妮","row":1,"col":4},{"name":"纳尔","row":1,"col":5},{"name":"卡尔萨斯","row":4,"col":7}],"mid":[{"name":"奥拉夫","row":1,"col":2},{"name":"安妮","row":1,"col":3},{"name":"加里奥","row":1,"col":4},{"name":"斯维因","row":1,"col":5},{"name":"卡蜜尔","row":1,"col":6},{"name":"巴德","row":4,"col":7}],"late":[{"name":"奥拉夫","row":1,"col":2},{"name":"加里奥","row":1,"col":3},{"name":"约里克","row":1,"col":4},{"name":"斯维因","row":1,"col":5},{"name":"史密奇","row":1,"col":6},{"name":"洛克","row":2,"col":6},{"name":"巴德","row":4,"col":1},{"name":"梅尔","row":4,"col":2},{"name":"凯尔","row":4,"col":7}],"leveling":["2-1 升4","2-5 升5","3-2 升6","4-1 升7","4-2 速8大D","5-5 升9"],"roll":"速8在4-2大D找凯尔、约里克两星并满足凯尔解锁条件；血量健康再冲9解锁史密奇。","items":[{"champ":"凯尔","role":"主C","best":["鬼索的狂暴之刃","珠光护手","链枷"],"alt":["红霸符","电刀","纳什之牙"]},{"champ":"约里克","role":"主坦","best":["石像鬼石板甲","振奋盔甲","狂徒铠甲"],"alt":["冕卫","日炎斗篷"]}],"components":["反曲之弓","无用大棒","拳套","锁子甲"],"hex":["爵士乐/迅击鼓手纹章","经济类（升级咯/利滚利）","战力类（珠光莲花）"],"entry":"开局五杀/迅击棋子多（奥拉夫、纳尔、卡尔萨斯）、经济好能速8时转入；前期连胜保血最重要。"},{"id":"vayne","name":"主宰摇滚薇恩","tier":"S","style":"速8","core":[{"name":"薇恩","role":"主C·需解锁"},{"name":"格雷福斯","role":"副C"},{"name":"扎克","role":"主坦"},{"name":"派克","role":"后期补强"},{"name":"崔斯特","role":"后期补强"}],"roster":["奥拉夫","塔里克","纳尔","约里克","扎克","格雷福斯","薇恩","派克","崔斯特"],"unlock":["薇恩：7级且摇滚恶魔羁绊在场3回合解锁"],"early":[{"name":"奥拉夫","row":1,"col":3},{"name":"安妮","row":1,"col":4},{"name":"纳尔","row":1,"col":5},{"name":"韦鲁斯","row":4,"col":7}],"mid":[{"name":"奥拉夫","row":1,"col":2},{"name":"塔里克","row":1,"col":3},{"name":"安妮","row":1,"col":4},{"name":"艾克","row":1,"col":5},{"name":"纳尔","row":1,"col":6},{"name":"韦鲁斯","row":4,"col":7}],"late":[{"name":"扎克","row":1,"col":4},{"name":"奥拉夫","row":2,"col":2},{"name":"格雷福斯","row":2,"col":3},{"name":"派克","row":2,"col":5},{"name":"塔里克","row":2,"col":6},{"name":"约里克","row":3,"col":5},{"name":"纳尔","row":4,"col":1},{"name":"崔斯特","row":4,"col":6},{"name":"薇恩","row":4,"col":7}],"leveling":["2-1 升4","2-5 升5","3-2 升6","4-1 升7","4-2 升8大D","5-5 升9"],"roll":"速8在4-2大D找薇恩、扎克、格雷福斯两星；7级起保持摇滚羁绊在场攒解锁回合。","items":[{"champ":"薇恩","role":"主C","best":["鬼索的狂暴之刃","海妖之怒","巨人杀手"],"alt":["死亡之刃","轻语"]},{"champ":"扎克","role":"主坦","best":["振奋盔甲","圣盾使的誓约","狂徒铠甲"],"alt":["石像鬼石板甲","冕卫"]}],"components":["反曲之弓","暴风大剑","巨人腰带","锁子甲"],"hex":["摇滚恶魔/主宰纹章","经济类（升级咯）","战力类（飞升/珠光莲花）"],"entry":"开局奥拉夫、安妮、韦鲁斯等摇滚棋子齐、弓散件顺时转入；前期用韦鲁斯带薇恩装备过渡。"},{"id":"aurora","name":"背刺阿萝拉洛克","tier":"S/A","style":"速8","core":[{"name":"阿萝拉","role":"主C"},{"name":"洛克","role":"副C"},{"name":"阿利斯塔","role":"主坦"},{"name":"派克","role":"后期补强·需解锁"}],"roster":["巴德","加里奥","斯维因","阿利斯塔","阿萝拉","洛克","梅尔","派克"],"unlock":["派克：4-1升7时存85金解锁（按汇总节奏）"],"early":[{"name":"伊莉丝","row":1,"col":3},{"name":"安妮","row":1,"col":4},{"name":"艾克","row":1,"col":5},{"name":"拉克丝","row":4,"col":7}],"mid":[{"name":"伊莉丝","row":1,"col":2},{"name":"安妮","row":1,"col":3},{"name":"艾克","row":1,"col":4},{"name":"斯维因","row":1,"col":5},{"name":"玛尔扎哈","row":4,"col":6},{"name":"拉克丝","row":4,"col":7}],"late":[{"name":"加里奥","row":1,"col":2},{"name":"阿利斯塔","row":1,"col":4},{"name":"斯维因","row":1,"col":5},{"name":"派克","row":2,"col":3},{"name":"洛克","row":4,"col":1},{"name":"梅尔","row":4,"col":2},{"name":"巴德","row":4,"col":6},{"name":"阿萝拉","row":4,"col":7}],"leveling":["2-1 升4","2-5 升5","3-2 升6","4-1 升7存85金解锁派克","4-5 升8大D","5-5 升9"],"roll":"速8大D找阿萝拉、洛克、阿利斯塔两星；注意4-1存钱解锁派克的节奏。","items":[{"champ":"阿萝拉","role":"主C","best":["青龙刀","灭世者的死亡之帽","珠光护手"],"alt":["红霸符","虚空之杖"]},{"champ":"阿利斯塔","role":"主坦","best":["圣盾使的誓约","圣盾使的誓约","狂徒铠甲"],"alt":["石像鬼石板甲","振奋盔甲"]}],"components":["女神之泪","无用大棒","拳套","巨人腰带"],"hex":["非主流纹章/之心","经济类（升级咯/利滚利）","战力类（珠光莲花）"],"entry":"开局法系散件（眼泪/大棒）顺、拉克丝/安妮过渡强时转入；经济好能速8是前提。"},{"id":"ashe","name":"主宰艾希安妮璐璐","tier":"A","style":"6级慢D","core":[{"name":"艾希","role":"主C·追三星"},{"name":"璐璐","role":"副C·追三星"},{"name":"安妮","role":"主坦·追三星"},{"name":"扎克","role":"后期前排"},{"name":"约里克","role":"后期前排"}],"roster":["塔里克","吉格斯","安妮","艾希","璐璐","辛德拉","扎克","约里克"],"unlock":[],"early":[{"name":"塔里克","row":1,"col":3},{"name":"安妮","row":1,"col":4},{"name":"吉格斯","row":4,"col":1},{"name":"艾希","row":4,"col":7}],"mid":[{"name":"塔里克","row":1,"col":3},{"name":"安妮","row":1,"col":4},{"name":"吉格斯","row":4,"col":1},{"name":"辛德拉","row":4,"col":2},{"name":"璐璐","row":4,"col":6},{"name":"艾希","row":4,"col":7}],"late":[{"name":"塔里克","row":1,"col":2},{"name":"约里克","row":1,"col":3},{"name":"安妮","row":1,"col":4},{"name":"扎克","row":1,"col":5},{"name":"吉格斯","row":4,"col":1},{"name":"辛德拉","row":4,"col":2},{"name":"璐璐","row":4,"col":6},{"name":"艾希","row":4,"col":7}],"leveling":["3-2 升6卡50慢D","5-5 升8"],"roll":"6级卡50金慢D追安妮、艾希、璐璐三星；三星后升8补扎克、约里克。","items":[{"champ":"璐璐","role":"副C","best":["蓝霸符","纳什之牙","灭世者的死亡之帽"],"alt":["珠光护手","鬼书"]},{"champ":"安妮","role":"主坦","best":["冕卫","石像鬼石板甲","狂徒铠甲"],"alt":["振奋盔甲","日炎斗篷"]},{"champ":"艾希","role":"主C","best":["无尽之刃","轻语","死亡之刃"],"alt":["巨人杀手","海妖之怒（忌羊刀）"]}],"components":["拳套","暴风大剑","女神之泪","锁子甲"],"hex":["主宰纹章/之心","经济类（利滚利）","战力类（珠光莲花/飞升）"],"entry":"开局艾希、安妮、塔里克来得早（尤其2星）直接转入；2费卡胡牌是这套的核心信号。"},{"id":"ahri","name":"爵士编舞阿狸","tier":"A","style":"速8","core":[{"name":"阿狸","role":"主C"},{"name":"悠米","role":"副C"},{"name":"蕾欧娜","role":"主坦"},{"name":"史密奇","role":"后期大核·需解锁"}],"roster":["俄洛伊","卢锡安","加里奥","奎桑提","盖伦","蕾欧娜","阿狸","悠米","史密奇"],"unlock":["史密奇：9级且9羁绊解锁"],"early":[{"name":"奥拉夫","row":1,"col":3},{"name":"安妮","row":1,"col":4},{"name":"纳尔","row":1,"col":5},{"name":"卡尔萨斯","row":4,"col":7}],"mid":[{"name":"奥拉夫","row":1,"col":2},{"name":"古拉加斯","row":1,"col":3},{"name":"安妮","row":1,"col":4},{"name":"艾克","row":1,"col":5},{"name":"佛耶戈","row":1,"col":6},{"name":"卡尔萨斯","row":4,"col":7}],"late":[{"name":"盖伦","row":1,"col":2},{"name":"蕾欧娜","row":1,"col":3},{"name":"加里奥","row":1,"col":4},{"name":"奎桑提","row":1,"col":5},{"name":"俄洛伊","row":1,"col":6},{"name":"史密奇","row":3,"col":4},{"name":"卢锡安","row":4,"col":1},{"name":"悠米","row":4,"col":6},{"name":"阿狸","row":4,"col":7}],"leveling":["2-1 升4","2-5 升5","3-2 升6","4-1 升7","4-2 速8大D","5-5 升9"],"roll":"速8在4-2大D找阿狸、悠米、蕾欧娜两星；血量健康冲9解锁史密奇。","items":[{"champ":"阿狸","role":"主C","best":["青龙刀","珠光护手","灭世者的死亡之帽"],"alt":["虚空之杖","正义之手"]},{"champ":"蕾欧娜","role":"主坦","best":["狂徒铠甲","坚定之心","石像鬼石板甲"],"alt":["振奋盔甲","冕卫"]},{"champ":"悠米","role":"副C","best":["蓝霸符","鬼书","虚空之杖"],"alt":["珠光护手","青龙刀"]}],"components":["女神之泪","拳套","无用大棒","巨人腰带"],"hex":["爵士乐/编舞师纹章","经济类（升级咯）","战力类（珠光莲花）"],"entry":"开局法系散件顺、卢锡安/加里奥等爵士棋子齐时转入；前期保血速8。"},{"id":"xayah","name":"国风霞迦娜","tier":"A","style":"速8/9","core":[{"name":"霞","role":"主C"},{"name":"迦娜","role":"副C"},{"name":"孙悟空","role":"主坦"},{"name":"李青","role":"后期补强"}],"roster":["奎桑提","蕾欧娜","拉露恩","孙悟空","霞","蒙多医生","厄运小姐","迦娜","李青"],"unlock":[],"early":[{"name":"瑟提","row":1,"col":3},{"name":"俄洛伊","row":1,"col":4},{"name":"卢锡安","row":4,"col":1},{"name":"伊泽瑞尔","row":4,"col":7}],"mid":[{"name":"俄洛伊","row":1,"col":2},{"name":"布隆","row":1,"col":3},{"name":"加里奥","row":1,"col":4},{"name":"艾克","row":1,"col":5},{"name":"卢锡安","row":4,"col":1},{"name":"霞","row":4,"col":7}],"late":[{"name":"奎桑提","row":1,"col":2},{"name":"蕾欧娜","row":1,"col":3},{"name":"孙悟空","row":1,"col":4},{"name":"蒙多医生","row":1,"col":5},{"name":"李青","row":1,"col":6},{"name":"霞","row":4,"col":1},{"name":"拉露恩","row":4,"col":2},{"name":"厄运小姐","row":4,"col":6},{"name":"迦娜","row":4,"col":7}],"leveling":["2-1 升4","2-5 升5","3-2 升6","4-1 升7","4-2 升8","5-1 升9"],"roll":"速8找霞、孙悟空两星，5-1升9补迦娜、李青等5费卡。","items":[{"champ":"霞","role":"主C","best":["无尽之刃","轻语","青龙刀"],"alt":["巨人杀手","海妖之怒"]},{"champ":"迦娜","role":"副C","best":["鬼书","青龙刀","虚空之杖"],"alt":["珠光护手","蓝霸符"]},{"champ":"孙悟空","role":"主坦","best":["石像鬼石板甲","振奋盔甲","狂徒铠甲"],"alt":["冕卫","日炎斗篷"]}],"components":["拳套","暴风大剑","反曲之弓","女神之泪"],"hex":["国风纹章/之心","经济类（升级咯/利滚利）","战力类（珠光莲花）"],"entry":"开局伊泽瑞尔、卢锡安带霞装备过渡顺、物理散件多时转入；经济好能速9更佳。"},{"id":"zeri","name":"爵士九五泽丽蒙多","tier":"A","style":"速9","core":[{"name":"泽丽","role":"主C"},{"name":"史密奇","role":"副C·需解锁"},{"name":"蒙多医生","role":"主坦"}],"roster":["贾克斯","巴德","加里奥","蕾欧娜","蒙多医生","努努和威朗普","蔚","泽丽","史密奇"],"unlock":["史密奇：9级且9羁绊解锁"],"early":[{"name":"瑟提","row":1,"col":3},{"name":"俄洛伊","row":1,"col":4},{"name":"凯隐","row":1,"col":5},{"name":"伊泽瑞尔","row":4,"col":7}],"mid":[{"name":"瑟提","row":1,"col":2},{"name":"奎桑提","row":1,"col":3},{"name":"加里奥","row":1,"col":4},{"name":"贾克斯","row":1,"col":5},{"name":"卢锡安","row":4,"col":1},{"name":"伊泽瑞尔","row":4,"col":7}],"late":[{"name":"贾克斯","row":1,"col":1},{"name":"加里奥","row":1,"col":2},{"name":"蕾欧娜","row":1,"col":3},{"name":"蒙多医生","row":1,"col":4},{"name":"努努和威朗普","row":1,"col":5},{"name":"蔚","row":1,"col":6},{"name":"史密奇","row":2,"col":5},{"name":"巴德","row":4,"col":1},{"name":"泽丽","row":4,"col":7}],"leveling":["2-1 升4","2-5 升5","3-2 升6","4-1 升7","4-2 升8小D","5-2 速9大D"],"roll":"8级小D保血，5-2速9大D找泽丽、蒙多医生两星并解锁史密奇；连胜经济局专属。","items":[{"champ":"泽丽","role":"主C","best":["青龙刀","无尽之刃","链枷"],"alt":["巨人杀手","轻语"]},{"champ":"史密奇","role":"副C","best":["泰坦的坚决","饮血剑","血手"],"alt":["正义之手","水银"]},{"champ":"蒙多医生","role":"主坦","best":["狂徒铠甲","石像鬼石板甲","振奋盔甲"],"alt":["冕卫","日炎斗篷"]}],"components":["女神之泪","拳套","暴风大剑","巨人腰带"],"hex":["爵士乐纹章","经济类（升级咯/对冲基金）","战力类（珠光莲花/飞升）"],"entry":"开局连胜、经济海克斯、血量健康能速9时才转入；逆风局不要硬玩九五。"}]}
+;
+var COST_COLOR = {1:"#9ca3af",2:"#22c55e",3:"#38bdf8",4:"#c084fc",5:"#fbbf24"};
+var COST_GRADIENT = {1:"linear-gradient(145deg,#4b5563,#9ca3af)",2:"linear-gradient(145deg,#14532d,#22c55e)",
+  3:"linear-gradient(145deg,#075985,#38bdf8)",4:"linear-gradient(145deg,#581c87,#c084fc)",5:"linear-gradient(145deg,#92400e,#fbbf24)"};
+var TIER_SCORE = {"S":6,"S/A":5,"A":3,"B":1};
+
+/* ===== 状态 ===== */
+var sel = new Map();            /* name -> stars(1|2) */
+var query = "", costFilter = 0, pickerOpen = true;
+var openId = null, stageOf = {};
+var champs = BUILTIN_CHAMPS, comps = BUILTIN.comps;
+var champMap = new Map();
+function rebuildChampMap(){ champMap = new Map(champs.map(function(c){return [c.name,c];})); }
+rebuildChampMap();
+
+function esc(s){ return String(s).replace(/[&<>"']/g,function(m){
+  return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]; }); }
+function imgUrl(name){ var c = champMap.get(name); return c && c.img ? IMG_BASE + c.img : ""; }
+function picHtml(name, cls){
+  var c = champMap.get(name), url = imgUrl(name);
+  var inner = url
+    ? '<img src="'+esc(url)+'" alt="'+esc(name)+'" loading="lazy">'
+    : '<span class="fallback" style="background:'+(COST_GRADIENT[c?c.cost:3])+'">'+esc(name.slice(0,2))+'</span>';
+  return '<span class="pic">'+inner+(cls||"")+'</span>';
+}
+
+/* ===== 匹配度 ===== */
+function scoreComp(comp){
+  var score = TIER_SCORE[comp.tier] || 2, hits = [];
+  var core = new Set(comp.core.map(function(c){return c.name;}));
+  var roster = new Set(comp.roster);
+  var trans = new Set(comp.early.concat(comp.mid).map(function(x){return x.name;}));
+  sel.forEach(function(stars,name){
+    if(core.has(name)){ score += stars===2?45:30; hits.push(name); }
+    else if(roster.has(name)){ score += stars===2?20:12; hits.push(name); }
+    else if(trans.has(name)){ score += stars===2?7:4; hits.push(name); }
+  });
+  return {score:score, hits:hits};
+}
+
+/* ===== 渲染：已选 + 棋子网格 ===== */
+function renderSel(){
+  document.getElementById("selCount").textContent = sel.size ? "（已选 "+sel.size+"）" : "";
+  var box = document.getElementById("selChips");
+  if(!sel.size){ box.innerHTML=""; return; }
+  var html = "";
+  sel.forEach(function(stars,name){
+    var url = imgUrl(name);
+    html += '<span class="chip">'+(url?'<img src="'+esc(url)+'" alt="">':"")+esc(name)
+      + '<button type="button" class="star'+(stars===2?" on":"")+'" data-action="star" data-name="'+esc(name)+'" aria-label="把'
+      + esc(name)+'标为'+(stars===2?"一星":"两星")+'">'+(stars===2?"★★":"★ 标2星")+'</button>'
+      + '<button type="button" class="x" data-action="toggle" data-name="'+esc(name)+'" aria-label="移除'+esc(name)+'">✕</button></span>';
+  });
+  html += '<button type="button" class="chip clear" data-action="clear" aria-label="清空已选棋子">清空</button>';
+  box.innerHTML = html;
+}
+function renderCosts(){
+  document.getElementById("costs").innerHTML = [0,1,2,3,4,5].map(function(c){
+    return '<button type="button" data-action="cost" data-cost="'+c+'" aria-pressed="'+(costFilter===c)
+      +'" class="'+(costFilter===c?"on":"")+'">'+(c===0?"全部":c+"费")+'</button>';
+  }).join("");
+}
+function renderGrid(){
+  var list = champs.filter(function(c){
+    return (costFilter===0 || c.cost===costFilter)
+      && (!query || c.name.indexOf(query)>=0 || c.traits.some(function(t){return t.indexOf(query)>=0;}));
+  });
+  document.getElementById("gridEmpty").hidden = list.length>0;
+  document.getElementById("champGrid").innerHTML = list.map(function(c){
+    var picked = sel.has(c.name), stars = sel.get(c.name);
+    var badges = '<span class="cost" style="background:'+COST_COLOR[c.cost]+'">'+c.cost+'费</span>'
+      + (picked?'<span class="check">✓</span>':"")
+      + (stars===2?'<span class="stars">★★</span>':"");
+    return '<button type="button" class="champ'+(picked?" picked":"")+'" data-action="toggle" data-name="'+esc(c.name)
+      +'" aria-pressed="'+picked+'" aria-label="'+(picked?"取消选择":"选择")+esc(c.name)+'，'+c.cost+'费">'
+      + picHtml(c.name, badges)
+      + '<span class="nm">'+esc(c.name)+'</span>'
+      + '<span class="tr">'+esc(c.traits.join(" · "))+'</span></button>';
+  }).join("");
+}
+
+/* ===== 渲染：阵容榜 ===== */
+function boardHtml(comp, stage){
+  var cells = {};
+  comp[stage].forEach(function(x){ cells[x.row+"-"+x.col]=x; });
+  var html = '<div class="board" aria-label="'+esc(comp.name)+'站位图">';
+  for(var row=1;row<=4;row++) for(var col=1;col<=7;col++){
+    var cell = cells[row+"-"+col];
+    if(!cell){ html += '<div class="cell emptycell"><span class="pic"></span><span class="nm">&nbsp;</span></div>'; continue; }
+    var c = champMap.get(cell.name);
+    var ring = c ? ' style="box-shadow:inset 0 0 0 2px '+COST_COLOR[c.cost]+'"' : "";
+    html += '<div class="cell'+(sel.has(cell.name)?" picked":"")+'"'+ring+'>'
+      + picHtml(cell.name)
+      + '<span class="nm">'+esc(cell.name)+(sel.get(cell.name)===2?"★★":"")+'</span></div>';
+  }
+  return html+"</div>";
+}
+function detailHtml(comp){
+  var stage = stageOf[comp.id] || "late";
+  var label = {early:"前期",mid:"中期",late:"后期"};
+  var html = '<div class="detail"><p><b>开局转入：</b>'+esc(comp.entry)+'</p>';
+  if(comp.liveNote) html += '<p class="note">'+esc(comp.liveNote)+'</p>';
+  if(comp.unlock && comp.unlock.length)
+    html += '<p class="unlock">🔓 <b>解锁任务：</b>'+esc(comp.unlock.join("；"))+'</p>';
+  html += '<h4>站位（第1行最前排）</h4><div class="stages" role="group" aria-label="站位阶段">'
+    + ["early","mid","late"].map(function(s){
+        return '<button type="button" data-action="stage" data-id="'+esc(comp.id)+'" data-stage="'+s
+          +'" aria-pressed="'+(stage===s)+'" class="'+(stage===s?"on":"")+'">'+label[s]+" · "+comp[s].length+'人</button>';
+      }).join("") + '</div>' + boardHtml(comp, stage);
+  html += '<h4>升人口节奏</h4><div class="steps">'
+    + comp.leveling.map(function(s,i){
+        return '<span class="step">'+esc(s)+'</span>'+(i<comp.leveling.length-1?'<span class="arrow">→</span>':"");
+      }).join("") + '</div>'
+    + '<p class="dim"><b style="color:var(--text)">搜牌：</b>'+esc(comp.roll)+'</p>';
+  html += '<h4>装备（必备 + 次选）</h4>' + comp.items.map(function(it){
+      var url = imgUrl(it.champ);
+      return '<div class="itemrow">'+(url?'<img src="'+esc(url)+'" alt="'+esc(it.champ)+'">':"")
+        + '<div><b>'+esc(it.champ)+'</b><span class="dim">（'+esc(it.role)+'）</span>'
+        + '<div>必备：'+esc(it.best.join(" + "))+'</div>'
+        + (it.alt.length?'<div class="dim">次选：'+esc(it.alt.join(" / "))+'</div>':"")
+        + '</div></div>';
+    }).join("");
+  if(comp.components && comp.components.length)
+    html += '<p><b>散件优先级：</b>'+esc(comp.components.join(" > "))+'</p>';
+  if(comp.hex && comp.hex.length)
+    html += '<p><b>海克斯：</b>'+esc(comp.hex.join("；"))+'</p>';
+  html += '<p class="dim">核心定位：'+esc(comp.core.map(function(c){return c.name+"（"+c.role+"）";}).join("、"))+'</p></div>';
+  return html;
+}
+function renderComps(){
+  document.getElementById("listHead").textContent = sel.size
+    ? "② 按你的棋子匹配度排序" : "② 当前版本阵容梯队（选棋子后按匹配度排序）";
+  var ranked = comps.map(function(comp){
+    var r = scoreComp(comp); return {comp:comp, score:r.score, hits:r.hits};
+  }).sort(function(a,b){ return b.score-a.score; });
+  var maxScore = Math.max.apply(null,[1].concat(ranked.map(function(r){return r.score;})));
+  document.getElementById("compList").innerHTML = ranked.map(function(r,idx){
+    var comp = r.comp, open = openId===comp.id;
+    var stats = comp.stats
+      ? " · 平均名次 "+comp.stats.avg.toFixed(2)+" · 前四 "+Math.round(comp.stats.top4*100)+"% · 登场 "+(comp.stats.pick*100).toFixed(1)+"%"
+      : "";
+    var html = '<article class="comp'+(sel.size && idx===0 && r.hits.length?" top":"")+'">'
+      + '<button type="button" class="comphead" data-action="open" data-id="'+esc(comp.id)+'" aria-expanded="'+open
+      +'" aria-label="'+(open?"收起":"展开")+'阵容'+esc(comp.name)+'详情">'
+      + '<span class="row"><span class="tier'+(comp.tier.indexOf("S")===0?" s":"")+'">'+esc(comp.tier)+'</span>'
+      + '<span class="mid"><span class="name">'+esc(comp.name)
+      + '<span class="style">'+esc(comp.style)+'</span>'
+      + (sel.size && r.hits.length?'<span class="match">匹配 '+r.score+'</span>':"")
+      + '</span><span class="core" style="display:block">核心：'
+      + esc(comp.core.map(function(c){return c.name;}).join(" · "))+esc(stats)+'</span></span>'
+      + '<span class="chev">'+(open?"▲":"▼")+'</span></span>';
+    if(sel.size) html += '<span class="bar" style="display:block"><i style="width:'
+      + Math.round(r.score/maxScore*100)+'%"></i></span>';
+    html += '<span class="roster" style="display:flex">' + comp.roster.map(function(name){
+        var c = champMap.get(name), url = imgUrl(name), picked = sel.has(name);
+        return '<span class="rchip'+(picked?" picked":"")+'">'
+          + (url?'<img src="'+esc(url)+'" alt="" loading="lazy">'
+                :(c?'<span class="c" style="background:'+COST_COLOR[c.cost]+'">'+c.cost+'</span>':""))
+          + esc(name)+(sel.get(name)===2?"★★":"")+'</span>';
+      }).join("") + '</span>';
+    if(sel.size && !r.hits.length)
+      html += '<span class="note" style="display:block">你的棋子不在这套里，靠版本强度兜底排名。</span>';
+    html += '</button>' + (open ? detailHtml(comp) : "") + '</article>';
+    return html;
+  }).join("");
+}
+function renderAll(){ renderSel(); renderCosts(); renderGrid(); renderComps(); }
+
+/* 图片加载失败（离线等）时换成费用色文字块，不留破图 */
+document.addEventListener("error", function(e){
+  var img = e.target;
+  if(!img || img.tagName!=="IMG") return;
+  var pic = img.parentElement;
+  if(pic && pic.classList.contains("pic")){
+    var name = img.getAttribute("alt")||"";
+    var c = champMap.get(name);
+    var span = document.createElement("span");
+    span.className = "fallback";
+    span.style.background = COST_GRADIENT[c?c.cost:3];
+    span.textContent = name.slice(0,2);
+    img.replaceWith(span);
+  } else { img.remove(); }
+}, true);
+
+/* ===== 交互 ===== */
+document.addEventListener("click", function(e){
+  var el = e.target.closest("[data-action]");
+  if(!el) return;
+  var a = el.getAttribute("data-action"), name = el.getAttribute("data-name");
+  if(a==="toggle"){ if(sel.has(name)) sel.delete(name); else sel.set(name,1); renderSel(); renderGrid(); renderComps(); }
+  else if(a==="star"){ sel.set(name, sel.get(name)===2?1:2); renderSel(); renderGrid(); renderComps(); }
+  else if(a==="clear"){ sel.clear(); renderSel(); renderGrid(); renderComps(); }
+  else if(a==="cost"){ costFilter = Number(el.getAttribute("data-cost")); renderCosts(); renderGrid(); }
+  else if(a==="open"){ var id = el.getAttribute("data-id"); openId = openId===id?null:id; renderComps(); }
+  else if(a==="stage"){ stageOf[el.getAttribute("data-id")] = el.getAttribute("data-stage"); renderComps(); }
+});
+document.getElementById("search").addEventListener("input", function(e){ query = e.target.value.trim(); renderGrid(); });
+document.getElementById("pickerToggle").addEventListener("click", function(){
+  pickerOpen = !pickerOpen;
+  document.getElementById("pickerBody").hidden = !pickerOpen;
+  this.textContent = pickerOpen ? "收起 ▲" : "展开 ▼";
+});
+document.getElementById("downloadBtn").addEventListener("click", function(){
+  var clone = document.documentElement.cloneNode(true);
+  ["selChips","champGrid","compList","costs"].forEach(function(id){
+    var n = clone.querySelector("#"+id); if(n) n.innerHTML = "";
+  });
+  var st = clone.querySelector("#statusLine"); if(st) st.textContent = "";
+  var pl = clone.querySelector("#patchLine"); if(pl) pl.textContent = "加载阵容数据…";
+  var html = "<!doctype html>\n" + clone.outerHTML;
+  var a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([html], {type:"text/html;charset=utf-8"}));
+  a.download = "index.html";
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); }, 4000);
+});
+
+/* ===== 打开时直连 MetaTFT + Data Dragon 拉最新阵容，失败回退内置 ===== */
+var API = "https://api-hc.metatft.com/tft-comps-api";
+function getJson(url, timeoutMs){
+  var ctrl = new AbortController();
+  var timer = setTimeout(function(){ ctrl.abort(); }, timeoutMs||20000);
+  return fetch(url, {signal:ctrl.signal, headers:{accept:"application/json"}})
+    .then(function(res){ if(!res.ok) throw new Error(url+" "+res.status); return res.json(); })
+    .finally(function(){ clearTimeout(timer); });
+}
+function cellToPos(cell){
+  var n = Number(cell.replace("cell_",""));
+  /* MetaTFT cell_1..7 为最后排，cell_22..28 为最前排（2026-12-31 实测核对） */
+  return {row: 4-Math.floor((n-1)/7), col: ((n-1)%7)+1};
+}
+function placeUnits(units, detail, zh, costOf){
+  var pairs = [];
+  units.forEach(function(u){
+    var pos = (detail.positioning.units[u]||{}).positions || [];
+    var total = pos.reduce(function(s,p){return s+p.count;},0) || 1;
+    pos.forEach(function(p){ pairs.push({unit:u, cell:p.cell, share:p.count/total}); });
+  });
+  pairs.sort(function(a,b){ return b.share-a.share; });
+  var used = new Set(), placed = new Map();
+  pairs.forEach(function(p){
+    if(placed.has(p.unit) || used.has(p.cell)) return;
+    placed.set(p.unit,p.cell); used.add(p.cell);
+  });
+  var frontFirst=[25,24,26,23,27,22,28,18,17,19,16,20,15,21];
+  var backFirst=[1,7,4,2,6,3,5,8,14,11,9,13,10,12];
+  units.forEach(function(u){
+    if(placed.has(u)) return;
+    var order = costOf(u)>=4 ? backFirst.concat(frontFirst) : frontFirst.concat(backFirst);
+    var cell = order.find(function(c){ return !used.has("cell_"+c); });
+    if(cell){ placed.set(u,"cell_"+cell); used.add("cell_"+cell); }
+  });
+  var out = [];
+  units.forEach(function(u){
+    var cell = placed.get(u);
+    if(cell){ var p = cellToPos(cell); out.push({name:zh(u), row:p.row, col:p.col}); }
+  });
+  return out;
+}
+function fetchLive(){
+  return Promise.all([
+    getJson("https://api-hc.metatft.com/tft-stat-api/patch"),
+    getJson(API+"/latest_cluster_info"),
+    getJson(API+"/comps_stats?queue=1100&rank=CHALLENGER,GRANDMASTER,MASTER,DIAMOND,EMERALD,PLATINUM"),
+    getJson("https://ddragon.leagueoflegends.com/api/versions.json")
+  ]).then(function(r){
+    var patchInfo=r[0], clusterInfo=r[1], stats=r[2], versions=r[3];
+    var version = versions[0];
+    if(!version) throw new Error("no ddragon version");
+    var base = "https://ddragon.leagueoflegends.com/cdn/"+version+"/data/zh_CN";
+    return Promise.all([
+      getJson(base+"/tft-champion.json"), getJson(base+"/tft-item.json"), getJson(base+"/tft-trait.json")
+    ]).then(function(j){
+      var champJson=j[0], itemJson=j[1], traitJson=j[2];
+      function zh(api){
+        var v = champJson.data[api] || traitJson.data[api] || itemJson.data[api]
+          || itemJson.data[api.replace(/Radiant$/,"_Radiant")];
+        return v ? v.name : api.replace(/^DA_/,"").replace(/19$/,"");
+      }
+      function costOf(api){ var v=champJson.data[api]; return v?v.cost:3; }
+      var clusters = new Map(clusterInfo.cluster_info.cluster_details.clusters.map(function(c){
+        return [String(c.Cluster), c];
+      }));
+      var sample = stats.results.reduce(function(s,x){ return s+(x.cluster?(x.count||0):0); },0);
+      var ranked = stats.results
+        .filter(function(x){ return x.cluster && clusters.has(x.cluster) && (x.count||0)>0; })
+        .map(function(x){
+          var count=x.count||0;
+          var avg=x.places.slice(0,8).reduce(function(s,p,i){return s+(i+1)*p;},0)/count;
+          var top4=x.places.slice(0,4).reduce(function(s,p){return s+p;},0)/count;
+          var win=(x.places[0]||0)/count;
+          return {cluster:clusters.get(x.cluster), avg:avg, top4:top4, win:win, count:count,
+                  pick:count/Math.max(1,sample)};
+        })
+        .filter(function(x){ return x.pick>=0.004 && x.avg<4.65; })
+        .sort(function(a,b){ return a.avg-b.avg; })
+        .slice(0,12);
+      if(ranked.length<5) throw new Error("live comps too few");
+      var clusterId = clusterInfo.cluster_info.cluster_id;
+      return Promise.allSettled(ranked.map(function(x){
+        return getJson(API+"/comp_details?comp="+x.cluster.Cluster+"&cluster_id="+clusterId, 25000);
+      })).then(function(details){
+        var liveComps = ranked.map(function(x,idx){
+          var rosterApi = Array.from(new Set(x.cluster.units_string.split(",")
+            .map(function(s){return s.trim();}).filter(Boolean)));
+          var roster = Array.from(new Set(rosterApi.map(zh)));
+          var nameParts = x.cluster.name_string.split(",").map(function(s){return s.trim();}).filter(Boolean);
+          var name = nameParts.map(zh).join("");
+          var tier = x.avg<=4.22?"S":x.avg<=4.38?"A":"B";
+          var statsOut = {avg:x.avg, pick:x.pick, top4:x.top4, win:x.win, count:x.count};
+          var builtinMatch = BUILTIN.comps.map(function(b){
+            return {b:b, overlap:b.roster.filter(function(n){return roster.indexOf(n)>=0;}).length};
+          }).sort(function(a,b2){return b2.overlap-a.overlap;})[0];
+          var match = builtinMatch && builtinMatch.overlap>=4 ? builtinMatch.b : null;
+          var det = details[idx];
+          if(!det || det.status!=="fulfilled"){
+            if(match){
+              var merged = Object.assign({}, match);
+              merged.id="live-"+x.cluster.Cluster; merged.name=name; merged.tier=tier;
+              merged.roster=roster; merged.stats=statsOut;
+              merged.liveNote="阵容与名次为最新，站位/装备为内置补齐";
+              return merged;
+            }
+            throw new Error("detail failed without builtin match");
+          }
+          var d = det.value.results;
+          var unitStat = new Map(d.unit_stats.map(function(u){return [u.unit,u];}));
+          function threeItem(api){ var u=unitStat.get(api);
+            var f=u&&u.num_items.find(function(n){return n.num_items===3;}); return f?f.pcnt:0; }
+          function threeStar(api){ var u=unitStat.get(api);
+            var f=u&&u.tiers.find(function(t){return t.tier===3;}); return f?f.pcnt:0; }
+          var carriers = rosterApi
+            .filter(function(u){ var s=unitStat.get(u); return s && s.pcnt>=0.25; })
+            .sort(function(a,b){
+              return threeItem(b)*(unitStat.get(b).pcnt||0) - threeItem(a)*(unitStat.get(a).pcnt||0);
+            }).slice(0,3);
+          function frontRow(api){
+            var u=d.positioning.units[api], top=u&&u.positions[0];
+            return top ? cellToPos(top.cell).row<=2 : costOf(api)<=3;
+          }
+          var TANK_ITEMS = new Set(["冕卫","石像鬼石板甲","狂徒铠甲","振奋盔甲","日炎斗篷","薄暮法袍",
+            "离子火花","圣盾使的誓约","荆棘之甲","巨龙之爪","适应性头盔","救赎","钢铁烈阳之匣","斯特拉克的挑战护手"]);
+          function isTank(api){
+            var top = d.builds.filter(function(b){return b.unit===api && b.buildName.length>=3;})
+              .sort(function(a,b){return b.count-a.count;})[0];
+            if(top) return top.buildName.map(zh).filter(function(n){return TANK_ITEMS.has(n);}).length>=2;
+            return frontRow(api);
+          }
+          var cCount = 0;
+          function roleOf(api){
+            var star = threeStar(api)>=0.4 ? "·追三星" : "";
+            if(isTank(api)) return "主坦"+star;
+            cCount += 1;
+            return (cCount===1?"主C":"副C")+star;
+          }
+          var coreApi = Array.from(new Set(
+            nameParts.filter(function(p){return champJson.data[p];}).concat(carriers))).slice(0,4);
+          var core = coreApi.map(function(api){ return {name:zh(api), role:roleOf(api)}; });
+          var items = carriers.map(function(api){
+            var builds = d.builds.filter(function(b){return b.unit===api && b.buildName.length>=3;})
+              .sort(function(a,b){return b.count-a.count;});
+            var best = (builds[0]?builds[0].buildName:[]).map(zh).slice(0,3);
+            var alt = Array.from(new Set(builds.slice(1,6).flatMap(function(b){return b.buildName.map(zh);})))
+              .filter(function(n){return best.indexOf(n)<0;}).slice(0,3);
+            var inCore = core.find(function(c){return c.name===zh(api);});
+            return {champ:zh(api), role:inCore?inCore.role:(isTank(api)?"主坦":"输出"), best:best, alt:alt};
+          }).filter(function(it){ return it.best.length>0; });
+          function boardAt(levels, source){
+            for(var i=0;i<levels.length;i++){
+              var opts = (source[levels[i]]||[]).slice().sort(function(a,b){return b.count-a.count;});
+              var top = opts[0], list = top && (top.units_list || top.unit_list);
+              if(list) return placeUnits(Array.from(new Set(list.split("&").filter(Boolean))), d, zh, costOf);
+            }
+            return placeUnits(rosterApi.slice(0,8), d, zh, costOf);
+          }
+          var late = boardAt(["9","8","10","7"], d.options);
+          var mid = boardAt(["7","6","8"], d.options);
+          var early = boardAt(["4","5","6"], d.early_options);
+          var leveling = d.levels.filter(function(l){return l.stage && l.level>=5;})
+            .sort(function(a,b){return a.level-b.level;})
+            .map(function(l){ return l.stage+"-"+l.round+" 升"+l.level; });
+          var rerollAvg = [5,6,7,8].map(function(lv){
+            var rr=d.rerolls[String(lv)];
+            return {lv:lv, avg:rr&&rr.count>0?rr.rerolls/rr.count:0};
+          }).sort(function(a,b){return b.avg-a.avg;})[0];
+          var finalMode = d.final_levels.slice().sort(function(a,b){return b.count-a.count;})[0];
+          finalMode = finalMode ? finalMode.level : "8";
+          var style = rerollAvg && rerollAvg.lv<=7 && rerollAvg.avg>=2.5
+            ? rerollAvg.lv+"级慢D" : (Number(finalMode)>=9 ? "速8上9" : "速"+finalMode);
+          var starTargets = rosterApi.filter(function(u){return threeStar(u)>=0.4;}).map(zh);
+          var roll = style.indexOf("慢D")>=0
+            ? rerollAvg.lv+"级卡利息慢D"+(starTargets.length?"，追"+starTargets.join("、")+"三星":"")
+              +"；三星后再升人口补"+roster.slice(-2).join("、")+"。"
+            : "按节奏升人口，"+finalMode+"级大搜成型；优先给"+(core[0]?core[0].name:"主C")+"凑三件套。";
+          return {
+            id:"live-"+x.cluster.Cluster, name:name, tier:tier, style:style, core:core, roster:roster,
+            unlock:match?match.unlock:[], early:early, mid:mid, late:late,
+            leveling:leveling.length?leveling:(match?match.leveling:[]),
+            roll:roll, items:items.length?items:(match?match.items:[]),
+            components:match?match.components:[], hex:match?match.hex:[],
+            entry:match?match.entry:("开局拿到"+core.map(function(c){return c.name;}).join("、")
+              +"（尤其2星）或"+zh(nameParts[0]||"")+"羁绊牌顺时转入。"),
+            stats:statsOut,
+            liveNote:match?undefined:"海克斯/散件优先级暂无最新数据"
+          };
+        });
+        var builtinByName = new Map(BUILTIN_CHAMPS.map(function(c){return [c.name,c];}));
+        var champByName = new Map();
+        Object.values(champJson.data).forEach(function(v){
+          if(!champByName.has(v.name)){
+            var b = builtinByName.get(v.name);
+            champByName.set(v.name, {name:v.name, cost:Math.min(v.cost,5),
+              traits:b?b.traits:[], img:b?b.img:""});
+          }
+        });
+        var liveChamps = Array.from(champByName.values()).sort(function(a,b){
+          return a.cost-b.cost || a.name.localeCompare(b.name,"zh");
+        });
+        var setNum = clusterInfo.cluster_info.tft_set.replace("TFTSet","");
+        return {
+          patch:"S"+setNum+" "+patchInfo.patch+(patchInfo.b_patch_version||""),
+          fetchedAt:Date.now(), comps:liveComps, champs:liveChamps, sample:sample
+        };
+      });
+    });
+  });
+}
+var loading = false;
+function runLive(){
+  if(loading) return;
+  loading = true;
+  var btn = document.getElementById("refreshBtn");
+  btn.disabled = true; btn.textContent = "拉取中…";
+  document.getElementById("statusLine").textContent = "正在联网拉最新阵容（MetaTFT 实时统计），先看当前数据…";
+  fetchLive().then(function(live){
+    comps = live.comps;
+    if(live.champs && live.champs.length){ champs = live.champs; rebuildChampMap(); }
+    var when = new Date(live.fetchedAt).toLocaleString("zh-CN",
+      {month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
+    document.getElementById("patchLine").textContent = live.patch+" · MetaTFT 铂金+ · 样本 "
+      + Math.round(live.sample/10000)+"万局 · "+when+" 拉取";
+    document.getElementById("statusLine").textContent =
+      "已是最新：每次打开自动拉取，桌面图标打开也是新版，不用手动同步。";
+    renderAll();
+  }).catch(function(){
+    document.getElementById("statusLine").textContent =
+      "没拉到最新数据，先用内置版（"+BUILTIN.meta.patch+" · "+BUILTIN.meta.dataDate+"），联网后点「拉最新」。";
+  }).finally(function(){
+    loading = false; btn.disabled = false; btn.textContent = "↻ 拉最新";
+  });
+}
+document.getElementById("refreshBtn").addEventListener("click", runLive);
+
+/* ===== 启动：先用内置数据秒开，再联网拉最新 ===== */
+document.getElementById("patchLine").textContent =
+  BUILTIN.meta.patch+" · 内置数据 "+BUILTIN.meta.dataDate+" · "+BUILTIN.meta.source;
+renderAll();
+runLive();
+</script>
+</body>
+</html>
