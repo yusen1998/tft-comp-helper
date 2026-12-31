@@ -261,21 +261,25 @@ button:focus-visible,input:focus-visible,summary:focus-visible{
   .board{gap:5px}
   h2{font-size:16px}
 }
-/* 电脑大屏：容器放宽，棋子 12 列，解锁一览三列 */
+/* 电脑大屏：铺满整个窗口宽度（去掉 max-width 上限），只留左右小边距；
+   棋子 / 阵容卡 / 解锁一览按可用宽度自动增列填满，不再居中窄容器 */
 @media(min-width:1280px){
-  :root{--pad-x:32px}
-  main{max-width:1320px}
-  .grid{grid-template-columns:repeat(12,1fr)}
+  :root{--pad-x:28px}
+  main{max-width:none;width:100%}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:10px}
   .champ .nm{font-size:14px}
-  .unlockgrid{grid-template-columns:repeat(3,1fr)}
+  #compList{grid-template-columns:repeat(auto-fill,minmax(min(540px,100%),1fr));gap:16px}
+  .unlockgrid{grid-template-columns:repeat(auto-fill,minmax(min(380px,100%),1fr))}
+  .board{max-width:760px;gap:6px}
   section.card{padding:16px}
 }
-/* 超宽屏：阵容三列 */
+/* 超宽屏：同样铺满，边距略增，列数继续随宽度自动增加 */
 @media(min-width:1600px){
-  :root{--pad-x:40px}
-  main{max-width:1600px}
-  .grid{grid-template-columns:repeat(14,1fr)}
-  #compList{grid-template-columns:repeat(3,minmax(0,1fr))}
+  :root{--pad-x:36px}
+  main{max-width:none;width:100%}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(108px,1fr))}
+  #compList{grid-template-columns:repeat(auto-fill,minmax(min(560px,100%),1fr))}
+  .unlockgrid{grid-template-columns:repeat(auto-fill,minmax(min(400px,100%),1fr))}
 }
 /* 手机横屏（矮屏）：压缩纵向占用，切换条改单行 */
 @media(orientation:landscape) and (max-height:500px){
