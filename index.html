@@ -163,6 +163,133 @@ details.deploy b{color:var(--text)}
   background:var(--text);color:var(--bg);border-radius:14px;padding:11px 16px;font-size:13px;
   line-height:1.6;font-weight:600;box-shadow:0 6px 24px rgba(0,0,0,.35);text-align:center}
 footer{margin-top:18px;text-align:center;font-size:11px;line-height:1.7;color:var(--dim)}
+
+/* ===== 响应式自适应：手机竖/横屏、平板、电脑大屏 =====
+   断点：≤359 小屏手机 / 360–479 手机竖屏 / 480–759 大屏手机·横屏 /
+   760–1023 平板 / 1024–1279 平板横屏·小笔记本 / 1280–1599 电脑 / ≥1600 大屏 */
+:root{--pad-x:12px}
+html,body{max-width:100%}
+img{max-width:100%}
+main{padding-left:max(var(--pad-x),env(safe-area-inset-left,0px));
+  padding-right:max(var(--pad-x),env(safe-area-inset-right,0px))}
+header .row>div:first-child,.cardhead h2,.itemrow>div,.comphead .mid{min-width:0}
+.cardhead h2{overflow-wrap:break-word}
+.toggle,.headbtns,.chev{flex-shrink:0}
+.patch,.core,.detail,.itemrow,.urow .uc,footer,details.deploy{overflow-wrap:break-word}
+h1{font-size:clamp(20px,14px + 1.6vw,28px)}
+/* 触控目标：主要按钮不小于 40px 高 */
+.btn{min-height:40px}
+.costs button{min-height:40px}
+.toggle{min-height:40px}
+.chip .star,.chip .x{min-height:36px}
+.codebtn{min-height:44px}
+.stages button{min-height:44px}
+.gameswitch button{min-height:52px}
+/* 阵容列表改为网格：小屏单列，大屏多列 */
+#compList{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;margin-top:10px}
+.comp{margin-top:0;min-width:0}
+/* 站位棋盘在宽卡片里封顶居中，避免格子被拉得过大 */
+.board{max-width:620px;margin-left:auto;margin-right:auto}
+.unlockgrid{gap:0 20px}
+@media (hover:hover){
+  .champ:hover{outline-color:var(--border)}
+  .champ.picked:hover{outline-color:var(--accent)}
+  .comphead:hover{background:var(--surface2)}
+  .gameswitch button:hover{color:var(--text)}
+}
+button:focus-visible,input:focus-visible,summary:focus-visible{
+  outline:3px solid var(--accent);outline-offset:2px}
+
+/* 小屏手机（≤359px）：棋子 3 列保可读，头部按钮改整行 */
+@media(max-width:359px){
+  .grid{grid-template-columns:repeat(3,1fr)}
+  .gameswitch button{font-size:14px;padding:8px 2px}
+  .gameswitch button small{font-size:10px}
+  section.card{padding:10px}
+  .comphead{padding:10px}
+  .detail{padding:10px 10px 12px}
+  .tier{width:32px;height:32px}
+  .comphead .name{font-size:15px}
+  .stages button{font-size:13px}
+  .cell .nm{font-size:9px}
+}
+@media(max-width:420px){
+  header .row{flex-direction:column}
+  .headbtns{flex-direction:row;width:100%}
+  .headbtns .btn{flex:1;padding:8px 6px}
+}
+/* 手机竖屏：复制阵容码按钮整行好点，阵容码在下 */
+@media(max-width:480px){
+  .coderow{flex-direction:column;align-items:stretch;gap:7px}
+  .codebtn{width:100%;min-height:48px;font-size:14px}
+  .codetext{text-align:center}
+}
+/* 大屏手机 / 手机横屏起：棋子加密 */
+@media(min-width:480px){
+  .grid{grid-template-columns:repeat(5,1fr)}
+}
+@media(min-width:640px){
+  :root{--pad-x:16px}
+  main{max-width:900px;padding-top:18px}
+  .grid{grid-template-columns:repeat(7,1fr)}
+  section.card{padding:14px}
+  .comphead{padding:14px}
+  .detail{padding:12px 14px 16px}
+  .coderow{padding:10px 14px}
+}
+/* 平板竖屏 */
+@media(min-width:760px){
+  :root{--pad-x:20px}
+  main{max-width:980px}
+  .grid{grid-template-columns:repeat(8,1fr)}
+  .gameswitch button{font-size:16px}
+  .listhead{font-size:16px}
+}
+@media(min-width:900px){
+  .grid{grid-template-columns:repeat(9,1fr)}
+}
+/* 平板横屏 / 小笔记本：阵容双列，字号略放大 */
+@media(min-width:1024px){
+  :root{--pad-x:24px}
+  main{max-width:1100px;padding-top:22px;padding-bottom:56px}
+  .grid{grid-template-columns:repeat(10,1fr);gap:9px}
+  #compList{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+  .detail{font-size:14px}
+  .comphead .name{font-size:17px}
+  .champ .tr{font-size:11px}
+  .cell .nm{font-size:11px}
+  .board{gap:5px}
+  h2{font-size:16px}
+}
+/* 电脑大屏：容器放宽，棋子 12 列，解锁一览三列 */
+@media(min-width:1280px){
+  :root{--pad-x:32px}
+  main{max-width:1320px}
+  .grid{grid-template-columns:repeat(12,1fr)}
+  .champ .nm{font-size:14px}
+  .unlockgrid{grid-template-columns:repeat(3,1fr)}
+  section.card{padding:16px}
+}
+/* 超宽屏：阵容三列 */
+@media(min-width:1600px){
+  :root{--pad-x:40px}
+  main{max-width:1600px}
+  .grid{grid-template-columns:repeat(14,1fr)}
+  #compList{grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+/* 手机横屏（矮屏）：压缩纵向占用，切换条改单行 */
+@media(orientation:landscape) and (max-height:500px){
+  main{padding-top:8px;padding-bottom:24px}
+  .gameswitch{margin-bottom:8px}
+  .gameswitch button{min-height:40px;padding:6px;font-size:14px}
+  .gameswitch button small{display:inline;margin:0 0 0 6px}
+  h1{font-size:19px}
+  .patch{margin-top:2px}
+  section.card{margin-top:8px;padding:10px}
+  .listhead{margin-top:12px}
+  .board{max-width:540px}
+  .toast{bottom:calc(10px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+}
 </style>
 </head>
 <body>
