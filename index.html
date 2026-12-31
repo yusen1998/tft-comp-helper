@@ -31,6 +31,13 @@ body{margin:0;background:var(--bg);color:var(--text);
 button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;min-height:36px;-webkit-tap-highlight-color:transparent}
 input{font:inherit}
 main{max-width:860px;margin:0 auto;padding:14px 12px 40px}
+body[data-game="jcc"]{--accent:#b45309;--on-accent:#ffffff}
+@media (prefers-color-scheme: dark){body[data-game="jcc"]{--accent:#f5b921;--on-accent:#2a1a00}}
+.gameswitch{display:flex;gap:4px;background:var(--surface2);border-radius:999px;padding:4px;margin-bottom:14px}
+.gameswitch button{flex:1;border-radius:999px;padding:10px 6px;font-size:15px;font-weight:800;color:var(--dim);line-height:1.25}
+.gameswitch button small{display:block;font-size:11px;font-weight:600;margin-top:1px}
+.gameswitch button.on{background:var(--surface);color:var(--text);box-shadow:var(--shadow)}
+.gameswitch button.on .gdot{color:var(--accent)}
 header .row{display:flex;align-items:flex-start;justify-content:space-between;gap:10px}
 h1{font-size:21px;line-height:1.25;margin:2px 0 0;font-weight:800}
 .patch{margin:5px 0 0;font-size:12px;color:var(--dim);line-height:1.5}
@@ -160,6 +167,10 @@ footer{margin-top:18px;text-align:center;font-size:11px;line-height:1.7;color:va
 </head>
 <body>
 <main>
+  <nav class="gameswitch" aria-label="切换游戏板块">
+    <button type="button" data-action="game" data-game="tft" aria-pressed="true" class="on"><span class="gdot">●</span> 云顶之弈<small>端游 · S19 棱彩巡演</small></button>
+    <button type="button" data-action="game" data-game="jcc" aria-pressed="false"><span class="gdot">●</span> 金铲铲之战<small>手游 · S19 棱彩音乐盛典</small></button>
+  </nav>
   <header>
     <div class="row">
       <div>
@@ -190,18 +201,18 @@ footer{margin-top:18px;text-align:center;font-size:11px;line-height:1.7;color:va
   </section>
 
   <h2 class="listhead" id="listHead">② 当前版本阵容梯队（选棋子后按匹配度排序）</h2>
-  <p class="note" style="font-size:12px;line-height:1.6;margin:6px 2px 0">每套阵容下方都有「复制阵容码」：复制后进游戏打开<b>队伍规划器 → 粘贴小队</b>即可导入，商店里会标记这套的棋子。码里只有最终棋子（最多 10 名），站位、星级、装备照展开的详情摆。</p>
+  <p class="note" id="codeNote" style="font-size:12px;line-height:1.6;margin:6px 2px 0">每套阵容下方都有「复制阵容码」：复制后进游戏打开<b>队伍规划器 → 粘贴小队</b>即可导入，商店里会标记这套的棋子。码里只有最终棋子（最多 10 名），站位、星级、装备照展开的详情摆。</p>
   <div id="compList"></div>
 
   <section class="card" aria-label="全部解锁任务一览">
     <div class="cardhead">
-      <h2>③ 🚩 解锁任务一览 <span class="n">31 名棋子 · 32 个版本</span></h2>
+      <h2 id="unlockTitle">③ 🚩 解锁任务一览 <span class="n">31 名棋子 · 32 个版本</span></h2>
       <button type="button" class="toggle" id="unlockToggle" aria-label="收起或展开解锁任务一览">收起 ▲</button>
     </div>
     <div id="unlockBody">
-      <p class="note" style="font-size:12px;line-height:1.6">S19 共 94 名棋子，其中 32 名开局不在商店里，要在对局内完成各自的任务才会解锁：完成后下一次商店刷新必出该棋子，之后正常进卡池；每局重置。带等级门槛的，没到等级不算完成。阿卡丽有 K/DA、真实伤害两个版本，只能解锁其一，下表合并成一行，所以是 31 行。</p>
+      <p class="note" id="unlockIntro" style="font-size:12px;line-height:1.6">S19 共 94 名棋子，其中 32 名开局不在商店里，要在对局内完成各自的任务才会解锁：完成后下一次商店刷新必出该棋子，之后正常进卡池；每局重置。带等级门槛的，没到等级不算完成。阿卡丽有 K/DA、真实伤害两个版本，只能解锁其一，下表合并成一行，所以是 31 行。</p>
       <div id="unlockList"></div>
-      <p class="note" style="font-size:11px">解锁条件为内置 S19 19.2b 数据（阵容接口不提供解锁字段，不随联网拉取变化），以游戏内提示为准。</p>
+      <p class="note" id="unlockFoot" style="font-size:11px">解锁条件为内置 S19 19.2b 数据（阵容接口不提供解锁字段，不随联网拉取变化），以游戏内提示为准。</p>
     </div>
   </section>
 
@@ -216,7 +227,7 @@ footer{margin-top:18px;text-align:center;font-size:11px;line-height:1.7;color:va
     </ol>
   </details>
 
-  <footer>
+  <footer id="footerText">
     每次打开自动联网拉 MetaTFT 最新阵容统计（铂金以上对局），拉不到时用内置版（S19 19.2b · 2026-12-31）。<br>
     棋子头像为 S19 官方方形图（CommunityDragon）；部分译名以游戏内显示为准，站位对局中按对手位置微调。<br>
     🚩 解锁任务为内置 19.2b 条件，阵容详情、棋子角标与「解锁任务一览」里都能看。<br>
@@ -291,7 +302,7 @@ function unlockBoxHtml(names, title){
 var COST_COLOR = {1:"#9ca3af",2:"#22c55e",3:"#38bdf8",4:"#c084fc",5:"#fbbf24",7:"#fb7185"};
 var COST_GRADIENT = {1:"linear-gradient(145deg,#4b5563,#9ca3af)",2:"linear-gradient(145deg,#14532d,#22c55e)",
   3:"linear-gradient(145deg,#075985,#38bdf8)",4:"linear-gradient(145deg,#581c87,#c084fc)",5:"linear-gradient(145deg,#92400e,#fbbf24)",7:"linear-gradient(145deg,#881337,#fb7185)"};
-var TIER_SCORE = {"S":6,"S/A":5,"A":3,"B":1};
+var TIER_SCORE = {"S":6,"S/A":5,"A":3,"B":1,"T0":6,"T1":3};
 
 /* ===== 阵容码：官方队伍规划器格式 02 + 10 个三位十六进制棋子槽位 + TFTSet19（空槽 000）。
    MetaTFT 接口不返回阵容码字段，故按 S19 棋子编码表用最终棋子生成；编码已与 PivotTFT/PaceStat
@@ -327,6 +338,14 @@ function teamCodeForComp(comp){
   return buildTeamCode(names.map(function(n){ return PLANNER_ZH[n] || null; }));
 }
 function codeRowHtml(comp){
+  if(game==="jcc"){
+    if(!comp.jccCode)
+      return '<div class="coderow"><button type="button" class="codebtn" disabled>复制阵容码</button>'
+        + '<span class="codetext">这套暂未收录金铲铲阵容码，照详情在游戏内「阵容」里手动新建。</span></div>';
+    return '<div class="coderow"><button type="button" class="codebtn" data-action="copycode" data-id="'
+      + esc(comp.id)+'" aria-label="复制阵容'+esc(comp.name)+'的金铲铲阵容码">📋 复制阵容码</button>'
+      + '<span class="codetext">'+esc(comp.jccCode)+'</span></div>';
+  }
   var code = teamCodeForComp(comp);
   if(!code)
     return '<div class="coderow"><button type="button" class="codebtn" disabled>复制阵容码</button>'
@@ -335,6 +354,7 @@ function codeRowHtml(comp){
     + esc(comp.id)+'" aria-label="复制阵容'+esc(comp.name)+'的阵容码">📋 复制阵容码</button>'
     + '<span class="codetext">'+esc(code)+'</span></div>';
 }
+var game = "tft";   /* tft=云顶之弈 / jcc=金铲铲之战，两板块状态完全独立 */
 var toastTimer = null;
 function showToast(msg){
   var t = document.getElementById("toast");
@@ -357,14 +377,261 @@ function copyText(text){
   });
 }
 
+
+/* ===== 金铲铲之战板块：S19《棱彩音乐盛典》19.2e（2026-12-31 核对）。
+   与云顶同为 S19 的 94 名弈子 / 32 名解锁弈子、解锁条件一致，但金铲铲平衡补丁
+   （19.2d 削艾希/内瑟斯、加强辛德拉/伊泽瑞尔/烬；19.2e 以大橘大利与修复为主）、
+   强势阵容与阵容码格式都与云顶不同，故单独成板块、单独维护。
+   金铲铲没有可浏览器直连的公开阵容接口（官方与社区站均无 CORS 数据接口），
+   故内置当前强势阵容：名单据 2026-12-29/30 金铲铲榜单，阵容码为大鱼 2026-12-28
+   公布的原码逐字收录（金铲铲码是服务器 ID，无法自生成），以游戏内导入显示为准。
+   站位为通用摆法（前排顶、主C沉角），对局中按对手位置微调。 ===== */
+var JCC_CHAMPS = BUILTIN_CHAMPS.map(function(c){
+  return {name:c.name, cost:c.cost, traits:c.traits.slice(), img:c.img};
+});
+function jccBoard(names, front, mid){
+  var seq = {1:[4,3,5,2,6,1,7], 2:[4,3,5,2,6,1,7], 4:[7,1,6,2,5,3,4]};
+  var used = {1:0,2:0,4:0};
+  return names.map(function(n){
+    var row = front.indexOf(n)>=0 ? 1 : (mid.indexOf(n)>=0 ? 2 : 4);
+    return {name:n, row:row, col:seq[row][used[row]++]};
+  });
+}
+function jccComp(o){
+  o.early = jccBoard(o.earlyNames, o.front, o.mid);
+  o.midBoard = jccBoard(o.midNames, o.front, o.mid);
+  o.late = jccBoard(o.roster, o.front, o.mid);
+  o.mid = o.midBoard; delete o.midBoard;
+  o.unlock = [];
+  o.sourceNote = "金铲铲 19.2e 内置阵容（名单据 12-29/30 榜单，阵容码为大鱼 12-28 公布原码）；导入后以游戏内显示为准，个别挂件可能略有出入。";
+  return o;
+}
+var JCC_COMPS = [
+jccComp({id:"jcc-kayle",name:"爵士闭环天使",tier:"T0",style:"速8上9",
+  core:[{name:"凯尔",role:"主C·需解锁"},{name:"约里克",role:"主坦"},{name:"梅尔",role:"副C"},{name:"史密奇",role:"后期大核·需解锁"}],
+  roster:["凯尔","约里克","梅尔","史密奇","奥拉夫","卡蜜尔","斯维因","加里奥","巴德"],
+  front:["约里克","加里奥","斯维因","奥拉夫"],mid:["卡蜜尔","史密奇"],
+  earlyNames:["奥拉夫","纳尔","卡尔萨斯","吉格斯"],midNames:["奥拉夫","卡蜜尔","斯维因","加里奥","巴德","凯尔"],
+  leveling:["2-1 升4","2-5 升5","3-2 升6","4-2 拉8大D","5阶段 上9补史密奇"],
+  roll:"4-2拉8大D找二星凯尔、约里克、梅尔；全员二星锁血后再上9，凑9羁绊解锁史密奇。7级先凑4名五杀/迅击解锁凯尔。",
+  items:[{champ:"凯尔",role:"主C",best:["鬼索的狂暴之刃","珠光护手","破防者"],alt:["灭世者的死亡之帽","海克斯科技枪刃","神器·投机者/电刃"]},
+         {champ:"约里克",role:"主坦",best:["石像鬼石板甲","振奋盔甲","狂徒铠甲"],alt:["荆棘之甲","巨龙之爪"]},
+         {champ:"梅尔",role:"副C",best:["朔极之矛","莫雷洛秘典","虚空之杖"],alt:["珠光护手"]},
+         {champ:"史密奇",role:"副C",best:["饮血剑","斯特拉克的挑战护手","夜之锋刃"],alt:["无尽之刃"]}],
+  components:["反曲之弓","拳套","无用大棒","锁子甲"],
+  hex:["闪若金鳞/金鳞精粹（装备类）","一波带走俩","便携锻炉","8级D干的传说"],
+  entry:"开局有羊刀散件或神器投机者、五杀牌顺时转入；金铲铲当前登顶率第一的运营阵容，全员二星即可锁血。",
+  jccCode:"【阵容码】#【抖音大鱼】爵士乐闭环天使#MjE5OTkxMDM0MzQ1MDYzODIxNzk3MTgwNTk3NDg4"}),
+jccComp({id:"jcc-syndra",name:"主宰辛德拉",tier:"T0",style:"7级慢D",
+  core:[{name:"辛德拉",role:"主C·追三星"},{name:"布隆",role:"主坦·追三星"},{name:"玛尔扎哈",role:"副C·追三星"},{name:"纳什男爵",role:"后期收尾·需解锁"}],
+  roster:["辛德拉","布隆","玛尔扎哈","纳什男爵","盖伦","扎克","艾克","塔里克"],
+  front:["布隆","扎克","塔里克","盖伦"],mid:["艾克","纳什男爵"],
+  earlyNames:["佐伊","塔里克","雷克顿","瑟提"],midNames:["辛德拉","布隆","玛尔扎哈","塔里克","艾克","盖伦","扎克"],
+  leveling:["2-1 升4","2-5 升5","3-2 升6","7级 卡50慢D","上8 补纳什男爵"],
+  roll:"7级卡50金慢D追三星辛德拉、玛尔扎哈、布隆（布隆/艾克二选一追三）；19.2d辛德拉加强后重回T0。玛尔扎哈别卖，攒60000伤害解锁纳什男爵（占2栏位，8人口先下盖伦）。",
+  items:[{champ:"辛德拉",role:"主C",best:["珠光护手","班克斯的魔法帽","朔极之矛"],alt:["灭世者的死亡之帽","蓝霸符"]},
+         {champ:"布隆",role:"主坦",best:["狂徒铠甲","石像鬼石板甲","振奋盔甲"],alt:["冕卫","日炎斗篷"]},
+         {champ:"玛尔扎哈",role:"副C",best:["蓝霸符","莫雷洛秘典","珠光护手"],alt:["神器·黎明核心/枯萎宝珠"]}],
+  components:["拳套","无用大棒","女神之泪","巨人腰带"],
+  hex:["团队建设/英勇福袋（复制器）","棱彩门票/DD街区","更要命的帽子","飞升"],
+  entry:"开局有玛尔扎哈或辛德拉、法系散件顺、能连胜时转入；连败局三费没三星很难稳血，不要硬玩。",
+  jccCode:"【阵容码】#【抖音大鱼】主宰辛德拉蚂蚱#MjE5OTkxMDM0MzQ1MDYzODIxNzk4MTI3MjMyOTIw"}),
+jccComp({id:"jcc-renata",name:"护卫烈娜塔",tier:"T0",style:"6级慢D",
+  core:[{name:"烈娜塔·戈拉斯克",role:"主C·追三星"},{name:"内瑟斯",role:"主坦·追三星"},{name:"萨勒芬妮",role:"副C·需解锁"}],
+  roster:["烈娜塔·戈拉斯克","内瑟斯","萨勒芬妮","凯南","莉莉娅","贾克斯","奎桑提","蕾欧娜"],
+  front:["内瑟斯","凯南","莉莉娅","奎桑提","蕾欧娜"],mid:["贾克斯"],
+  earlyNames:["凯南","莉莉娅","内瑟斯","烈娜塔·戈拉斯克"],midNames:["烈娜塔·戈拉斯克","内瑟斯","凯南","莉莉娅","贾克斯","奎桑提"],
+  leveling:["2-4前 刷商店4次解锁萨勒芬妮","3-2 升6大D","6级 卡利息慢D","双三星后 上人口补蕾欧娜"],
+  roll:"3-2升6大D先双二星，再卡利息追三星烈娜塔、内瑟斯；没同行是关键，有同行趁早转。别忘了2阶段选秀前刷4次商店解锁萨勒芬妮，错过本局没她。",
+  items:[{champ:"烈娜塔·戈拉斯克",role:"主C",best:["蓝霸符","大天使之杖","海克斯科技枪刃"],alt:["朔极之矛","神器·枯萎宝珠"]},
+         {champ:"内瑟斯",role:"主坦",best:["泰坦的坚决","狂徒铠甲","振奋盔甲"],alt:["石像鬼石板甲","冕卫"]},
+         {champ:"萨勒芬妮",role:"副C",best:["莫雷洛秘典","虚空之杖","朔极之矛"],alt:["神器·枯萎宝珠/魔韵"]}],
+  components:["女神之泪","无用大棒","锁子甲","巨人腰带"],
+  hex:["DD街区/棱彩门票（D牌类）","团队建设","更要命的帽子","飞升"],
+  entry:"开局烈娜塔、内瑟斯胡牌，法装多、有D牌海克斯且没同行时转入；19.2d内瑟斯被削，仍是金铲铲T0赌狗。",
+  jccCode:"【阵容码】#【抖音大鱼】无限毒素烈娜塔#MTA5OTczOTUyODk5ODA2MDcxNzk2NjU5OTI1MTcy"}),
+jccComp({id:"jcc-yone",name:"开门永恩亚索",tier:"T0",style:"速8",
+  core:[{name:"永恩",role:"主C"},{name:"亚索",role:"副C·需解锁"},{name:"盖伦",role:"主坦"}],
+  roster:["亚索","永恩","盖伦","蕾欧娜","凯隐","佛耶戈","奎桑提","阿狸","奈德丽"],
+  front:["盖伦","蕾欧娜","奎桑提"],mid:["永恩","亚索","佛耶戈","凯隐"],
+  earlyNames:["凯隐","奇亚娜","艾克","赛娜"],midNames:["永恩","盖伦","蕾欧娜","奎桑提","佛耶戈","凯隐","亚索"],
+  leveling:["2-1 升4","2-5 升5","3-2 拉7解锁亚索","4-1 拉8大D","上9 补奈德丽开4编舞"],
+  roll:"3-2拉7凑6星真实伤害/舞者解锁亚索，4-1拉8大D全员二星，优先二星亚索、永恩、盖伦；谁先二星先给装备。亚索与对面C位同侧站，更容易切后排。",
+  items:[{champ:"亚索",role:"主C",best:["无尽之刃","正义之手","斯特拉克的挑战护手"],alt:["挑战护手","死亡之舞","神器·收集者/三项之力"]},
+         {champ:"永恩",role:"副C",best:["挑战护手","无尽之刃","正义之手"],alt:["轻语","神器·收集者"]},
+         {champ:"盖伦",role:"主坦",best:["石像鬼石板甲","狂徒铠甲","振奋盔甲"],alt:["冕卫","日炎斗篷"]}],
+  components:["暴风大剑","拳套","锁子甲","巨人腰带"],
+  hex:["小分队","大剑溢流","剑之工匠","战斗机编队","黄金赌约"],
+  entry:"开局3真实伤害或物理装备多时转入；双C都吃大剑、拳套，装备不对不要硬凑。",
+  jccCode:"【阵容码】#【抖音大鱼】开门亚索永恩#MjE5OTkxMDM0MzQ1MDYzODIxNzk3NzQ5NDgzNjE1"}),
+jccComp({id:"jcc-aphelios",name:"编舞月男九五",tier:"T0",style:"速9",
+  core:[{name:"厄斐琉斯",role:"主C·需解锁"},{name:"盖伦",role:"主坦"},{name:"崔斯特",role:"副C"}],
+  roster:["厄斐琉斯","盖伦","崔斯特","蕾欧娜","奎桑提","佛耶戈","永恩","蒙多医生","奈德丽"],
+  front:["盖伦","蕾欧娜","奎桑提","蒙多医生"],mid:["永恩","佛耶戈"],
+  earlyNames:["瑟提","凯隐","伊泽瑞尔","拉露恩"],midNames:["永恩","盖伦","蕾欧娜","奎桑提","佛耶戈","厄斐琉斯","崔斯特"],
+  leveling:["2-1 升4","2-5 升5","3-2 升6","4-2 拉8找永恩/拉露恩稳血","5阶段 上9大D"],
+  roll:"需要上九的九五阵容：8级先二星永恩、盖伦稳血，9级大D找二星厄斐琉斯。厄斐琉斯要先有二星拉露恩或二星永恩才解锁。",
+  items:[{champ:"厄斐琉斯",role:"主C",best:["鬼索的狂暴之刃","无尽之刃","巨人杀手"],alt:["神器·投机者/烁刃/收集者","轻语"]},
+         {champ:"盖伦",role:"主坦",best:["石像鬼石板甲","斯特拉克的挑战护手","冕卫"],alt:["狂徒铠甲","振奋盔甲"]},
+         {champ:"崔斯特",role:"副C",best:["朔极之矛","珠光护手","虚空之杖"],alt:["电刀"]}],
+  components:["反曲之弓","暴风大剑","拳套","锁子甲"],
+  hex:["一波带走俩","后期专家","珍藏财宝","男爵幻域","经济类优先"],
+  entry:"开局能过渡、羊刀散件顺、经济或血量健康能上九时转入；成型是金铲铲物理输出终点，但成型难度高。",
+  jccCode:"【阵容码】#【抖音大鱼】编舞月男九五#MjIwMDAyMDM1ODMyNDMzNzAxNzk3NDg5NjEwNzk1"}),
+jccComp({id:"jcc-ashe",name:"主唱艾希",tier:"T1",style:"6级慢D",
+  core:[{name:"艾希",role:"主C·追三星·需解锁"},{name:"俄洛伊",role:"主坦·追三星"},{name:"萨勒芬妮",role:"副C·需解锁"}],
+  roster:["艾希","俄洛伊","萨勒芬妮","努努和威朗普","加里奥","布隆","巴德","雷克顿","塔里克"],
+  front:["俄洛伊","布隆","塔里克","雷克顿","加里奥"],mid:["努努和威朗普"],
+  earlyNames:["塔里克","雷克顿","俄洛伊","瑟提"],midNames:["艾希","俄洛伊","萨勒芬妮","塔里克","雷克顿","布隆"],
+  leveling:["2-4前 刷商店4次解锁萨勒芬妮","3-2 拉6大D","6级 卡利息追三星","双三星后 上人口"],
+  roll:"3-2拉6大D追三星艾希、俄洛伊。艾希要先给1名海之歌棋子带2件装备解锁；19.2d艾希被削，胡牌再玩，别硬赌。",
+  items:[{champ:"艾希",role:"主C",best:["鬼索的狂暴之刃","无尽之刃","海妖之怒"],alt:["轻语","神器·烁刃/投机者/收集者"]},
+         {champ:"俄洛伊",role:"主坦",best:["石像鬼石板甲","狂徒铠甲","日炎斗篷"],alt:["振奋盔甲","冕卫"]},
+         {champ:"萨勒芬妮",role:"副C",best:["莫雷洛秘典","朔极之矛","虚空之杖"],alt:["珠光护手"]}],
+  components:["反曲之弓","暴风大剑","拳套","巨人腰带"],
+  hex:["DD街区/棱彩门票","更要命的战刃","团队建设","一波带走俩"],
+  entry:"开局艾希、俄洛伊来得早，羊刀散件顺时转入；艾希早二星是定阵信号。",
+  jccCode:"【阵容码】#【抖音大鱼】无限金币俄洛依#MjIwMDAyMDM1ODMyNDMzNzAxNzk2OTI0ODcyMzM0"}),
+jccComp({id:"jcc-yunara",name:"护卫芸阿娜",tier:"T1",style:"6级慢D",
+  core:[{name:"芸阿娜",role:"主C·追三星"},{name:"内瑟斯",role:"主坦·追三星"},{name:"萨勒芬妮",role:"副C·需解锁"},{name:"泽丽",role:"后期补强"}],
+  roster:["芸阿娜","内瑟斯","萨勒芬妮","莉莉娅","泽丽","蕾欧娜","奎桑提","贾克斯","凯南"],
+  front:["内瑟斯","莉莉娅","凯南","奎桑提","蕾欧娜"],mid:["贾克斯"],
+  earlyNames:["凯南","莉莉娅","芸阿娜","内瑟斯"],midNames:["芸阿娜","内瑟斯","萨勒芬妮","凯南","莉莉娅","贾克斯"],
+  leveling:["2-4前 刷商店4次解锁萨勒芬妮","3-2 升6大D","6级 卡利息追三星芸阿娜","三星后 上人口补泽丽"],
+  roll:"六护卫保芸阿娜后排输出：先追三星芸阿娜，再卡利息追三星内瑟斯。同样别忘2阶段选秀前解锁萨勒芬妮。",
+  items:[{champ:"芸阿娜",role:"主C",best:["鬼索的狂暴之刃","无尽之刃","轻语"],alt:["巨人杀手","神器·投机者"]},
+         {champ:"内瑟斯",role:"主坦",best:["泰坦的坚决","狂徒铠甲","振奋盔甲"],alt:["石像鬼石板甲","冕卫"]},
+         {champ:"萨勒芬妮",role:"副C",best:["莫雷洛秘典","朔极之矛","虚空之杖"],alt:["珠光护手"]}],
+  components:["反曲之弓","拳套","暴风大剑","锁子甲"],
+  hex:["DD街区/棱彩门票","宝宝学院","英勇福袋","团队建设"],
+  entry:"开局芸阿娜胡牌、羊刀散件顺或拿到神器投机者、D牌海克斯时转入。",
+  jccCode:"【阵容码】#【抖音大鱼】护卫云阿娜#MjE5OTkxMDM0MzQ1MDYzODIxNzk3NzUwMTg2Mzcz"}),
+jccComp({id:"jcc-ahri",name:"爵士阿狸猫",tier:"T1",style:"速8上9",
+  core:[{name:"悠米",role:"主C"},{name:"阿狸",role:"副C"},{name:"盖伦",role:"主坦"},{name:"史密奇",role:"后期大核·需解锁"}],
+  roster:["阿狸","盖伦","悠米","俄洛伊","卢锡安","加里奥","奎桑提","蕾欧娜","史密奇"],
+  front:["盖伦","俄洛伊","加里奥","奎桑提","蕾欧娜"],mid:["史密奇"],
+  earlyNames:["俄洛伊","卢锡安","古拉加斯","莉莉娅"],midNames:["阿狸","盖伦","悠米","俄洛伊","卢锡安","加里奥","奎桑提","蕾欧娜"],
+  leveling:["2-1 升4","2-5 升5","3-2 升6","4-2 拉8大D","上9 补史密奇"],
+  roll:"速8大D找二星悠米、阿狸、盖伦，血量健康上9凑9羁绊解锁史密奇补上限。",
+  items:[{champ:"悠米",role:"主C",best:["海克斯科技枪刃","夜之锋刃","珠光护手"],alt:["蓝霸符","神器·魔韵/黎明核心"]},
+         {champ:"阿狸",role:"副C",best:["朔极之矛","珠光护手","灭世者的死亡之帽"],alt:["虚空之杖","神器·魔韵/枯萎宝珠"]},
+         {champ:"盖伦",role:"主坦",best:["石像鬼石板甲","狂徒铠甲","振奋盔甲"],alt:["冕卫","日炎斗篷"]}],
+  components:["女神之泪","拳套","无用大棒","巨人腰带"],
+  hex:["8级D干的传说","飞升","编舞师之冕","灵魂唤醒"],
+  entry:"开局法系装备合适、卢锡安/俄洛伊过渡顺时转入；爵士体系吃经济和上9节奏。",
+  jccCode:"【阵容码】#【抖音大鱼】爵士阿狸猫#MjIwMDAyMDM1ODMyNDMzNzAxNzk3NDg2NDM1Mjk3"}),
+jccComp({id:"jcc-neeko",name:"爆杀流妮蔻",tier:"T1",style:"低费追三",
+  core:[{name:"妮蔻",role:"主C·追三星"},{name:"蕾欧娜",role:"主坦"},{name:"拉露恩",role:"副C·需解锁"}],
+  roster:["妮蔻","莉莉娅","韦鲁斯","凯南","奎桑提","蕾欧娜","拉露恩","蒙多医生","芮尔"],
+  front:["凯南","奎桑提","蕾欧娜","蒙多医生","莉莉娅"],mid:["芮尔"],
+  earlyNames:["妮蔻","莉莉娅","韦鲁斯","凯南"],midNames:["妮蔻","莉莉娅","韦鲁斯","凯南","奎桑提","蕾欧娜"],
+  leveling:["2-1 不买经验攒钱","3-1 升5慢D","5/6级 卡利息追三星妮蔻","三星后 上人口补拉露恩/蒙多"],
+  roll:"低费追三的冷门偷分玩法：妮蔻靠击杀叠法强，三星后爆发质变。7级凑4名心之钢/天才解锁拉露恩。",
+  items:[{champ:"妮蔻",role:"主C",best:["珠光护手","纳什之牙","大天使之杖"],alt:["灭世者的死亡之帽","神器·黎明核心/永恒契约"]},
+         {champ:"蕾欧娜",role:"主坦",best:["狂徒铠甲","石像鬼石板甲","振奋盔甲"],alt:["冕卫","日炎斗篷"]},
+         {champ:"拉露恩",role:"副C",best:["蓝霸符","莫雷洛秘典","虚空之杖"],alt:["珠光护手"]}],
+  components:["拳套","反曲之弓","无用大棒","女神之泪"],
+  hex:["棱彩巡演：K/DA","DD街区/棱彩门票","团队建设","大棒溢流"],
+  entry:"开局妮蔻多、法系装备合适且没同行时转入；冷门体系，成型吃三星，来牌不胡别硬追。",
+  jccCode:"【阵容码】#【抖音大鱼】KDA妮蔻#MjIwMDAyMDM1ODMyNDMzNzAxNzk2Mjc4MDI2Njcz"}),
+jccComp({id:"jcc-sona",name:"合奏琴女",tier:"T1",style:"速9上10",
+  core:[{name:"娑娜",role:"主C·需解锁"},{name:"盖伦",role:"主坦"},{name:"崔斯特",role:"副C"}],
+  roster:["娑娜","盖伦","崔斯特","瑟提","奎桑提","蕾欧娜","蒙多医生","芮尔","莉莉娅","奈德丽"],
+  front:["盖伦","瑟提","奎桑提","蕾欧娜","蒙多医生","莉莉娅"],mid:["芮尔"],
+  earlyNames:["瑟提","莉莉娅","凯隐","伊泽瑞尔"],midNames:["盖伦","崔斯特","瑟提","奎桑提","蕾欧娜","蒙多医生","奈德丽","芮尔"],
+  leveling:["2-1 升4","2-5 升5","3-2 升6","4-2 拉8找永恩/拉露恩稳血","速9→上10解锁娑娜"],
+  roll:"刚需上10：10级后合奏棋子累计灵光一闪20次解锁娑娜。前期稳血上人口，8级找永恩或拉露恩过渡，没大经济海克斯不要玩。",
+  items:[{champ:"娑娜",role:"主C",best:["蓝霸符","鬼索的狂暴之刃","珠光护手"],alt:["灭世者的死亡之帽","纳什之牙"]},
+         {champ:"盖伦",role:"主坦",best:["石像鬼石板甲","斯特拉克的挑战护手","冕卫"],alt:["狂徒铠甲","振奋盔甲"]},
+         {champ:"崔斯特",role:"副C",best:["朔极之矛","珠光护手","虚空之杖"],alt:["电刀"]}],
+  components:["女神之泪","反曲之弓","拳套","锁子甲"],
+  hex:["全经济海克斯","升级咯","后期专家","对冲基金"],
+  entry:"开局三合奏加大经济海克斯、血量健康能冲10时才转入；后期发力，前期崩了直接转其他阵容。",
+  jccCode:"【阵容码】#【抖音大鱼】合奏琴女#MjIwMDAyMDM1ODMyNDMzNzAxNzk2NjIyODA5ODk1"})
+];
+var JCC_META = {patch:"金铲铲 S19《棱彩音乐盛典》19.2e", dataDate:"2026-12-31",
+  source:"内置阵容：12-29/30 金铲铲榜单 + 大鱼 12-28 阵容码"};
+
 /* ===== 状态 ===== */
-var sel = new Map();            /* name -> stars(1|2) */
-var query = "", costFilter = 0, pickerOpen = true, onlyUnlock = false, unlockOpen = true;
-var openId = null, stageOf = {};
-var champs = BUILTIN_CHAMPS, comps = BUILTIN.comps;
+var pickerOpen = true, unlockOpen = true;
+/* 两板块各自独立：已选棋子、棋子池、阵容、搜索/筛选、展开状态互不影响 */
+function freshState(champsIn, compsIn, patch, status){
+  return {sel:new Map(), query:"", costFilter:0, onlyUnlock:false, openId:null, stageOf:{},
+          champs:champsIn, comps:compsIn, patch:patch, status:status};
+}
+var states = {
+  tft: freshState(BUILTIN_CHAMPS, BUILTIN.comps,
+    BUILTIN.meta.patch+" · 内置数据 "+BUILTIN.meta.dataDate+" · "+BUILTIN.meta.source, ""),
+  jcc: freshState(JCC_CHAMPS, JCC_COMPS,
+    JCC_META.patch+" · 内置数据 "+JCC_META.dataDate+" · "+JCC_META.source,
+    "金铲铲没有可直连的公开阵容接口，这里是内置版（19.2e · 2026-12-31 核对），以游戏内为准；云顶板块可联网拉最新。")
+};
+var sel, query, costFilter, onlyUnlock, openId, stageOf, champs, comps;
 var champMap = new Map();
 function rebuildChampMap(){ champMap = new Map(champs.map(function(c){return [c.name,c];})); }
-rebuildChampMap();
+function saveState(){
+  var st = states[game];
+  st.sel=sel; st.query=query; st.costFilter=costFilter; st.onlyUnlock=onlyUnlock;
+  st.openId=openId; st.stageOf=stageOf; st.champs=champs; st.comps=comps;
+  st.patch=document.getElementById("patchLine").textContent;
+  st.status=document.getElementById("statusLine").textContent;
+}
+function loadState(){
+  var st = states[game];
+  sel=st.sel; query=st.query; costFilter=st.costFilter; onlyUnlock=st.onlyUnlock;
+  openId=st.openId; stageOf=st.stageOf; champs=st.champs; comps=st.comps;
+  rebuildChampMap();
+  document.getElementById("patchLine").textContent = st.patch;
+  document.getElementById("statusLine").textContent = st.status;
+  document.getElementById("search").value = query;
+}
+var GAME_TEXT = {
+  tft:{title:"云顶之弈阵容助手",
+    codeNote:'每套阵容下方都有「复制阵容码」：复制后进游戏打开<b>队伍规划器 → 粘贴小队</b>即可导入，商店里会标记这套的棋子。码里只有最终棋子（最多 10 名），站位、星级、装备照展开的详情摆。',
+    unlockIntro:"S19 共 94 名棋子，其中 32 名开局不在商店里，要在对局内完成各自的任务才会解锁：完成后下一次商店刷新必出该棋子，之后正常进卡池；每局重置。带等级门槛的，没到等级不算完成。阿卡丽有 K/DA、真实伤害两个版本，只能解锁其一，下表合并成一行，所以是 31 行。",
+    unlockFoot:"解锁条件为内置 S19 19.2b 数据（阵容接口不提供解锁字段，不随联网拉取变化），以游戏内提示为准。",
+    footer:"每次打开自动联网拉 MetaTFT 最新阵容统计（铂金以上对局），拉不到时用内置版（S19 19.2b · 2026-12-31）。<br>"
+      +"棋子头像为 S19 官方方形图（CommunityDragon）；部分译名以游戏内显示为准，站位对局中按对手位置微调。<br>"
+      +"🚩 解锁任务为内置 19.2b 条件，阵容详情、棋子角标与「解锁任务一览」里都能看。<br>"
+      +"阵容码为官方队伍规划器格式（02 + 10 个棋子槽位 + TFTSet19），按每套最终棋子生成。金铲铲阵容码与云顶不通用，切到金铲铲板块用那边的码。",
+    refresh:"↻ 拉最新"},
+  jcc:{title:"金铲铲之战阵容助手",
+    codeNote:'每套阵容下方都有金铲铲「复制阵容码」：复制整段后打开金铲铲，开始游戏旁<b>「阵容」→ 新建/编辑 → 导入</b>粘贴即可，局内会高亮这套棋子。金铲铲码与云顶队伍规划器码不通用，别混用；站位、星级、装备照展开的详情摆。',
+    unlockIntro:"金铲铲 S19《棱彩音乐盛典》共 94 名弈子，其中 32 名开局不在商店里，要在对局内完成各自的任务才会解锁：完成后下一次商店刷新必出该弈子，之后正常进卡池；每局重置。带等级门槛的，没到等级不算完成。阿卡丽有 K/DA、真实伤害两个版本，只能解锁其一，下表合并成一行，所以是 31 行。",
+    unlockFoot:"解锁条件为金铲铲 19.2e 内置数据（与云顶 S19 同一赛季机制），以游戏内提示为准。",
+    footer:"金铲铲板块为内置阵容（S19《棱彩音乐盛典》19.2e · 2026-12-31 核对）：名单据 12-29/30 金铲铲榜单，阵容码为大鱼 12-28 公布原码。金铲铲没有可浏览器直连的公开阵容接口，版本大更新后需更新页面数据，以游戏内为准。<br>"
+      +"弈子头像为 S19 官方方形图（与云顶同赛季）；站位为通用摆法，对局中按对手位置微调。<br>"
+      +"🚩 解锁任务在阵容详情、弈子角标与「解锁任务一览」里都能看。<br>"
+      +"金铲铲阵容码导入：开始游戏旁「阵容」→ 新建/编辑 → 导入，粘贴整段【阵容码】…即可。",
+    refresh:"↻ 版本说明"}
+};
+function applyGameTexts(){
+  var t = GAME_TEXT[game];
+  document.title = t.title;
+  document.body.setAttribute("data-game", game);
+  document.querySelectorAll(".gameswitch button").forEach(function(b){
+    var on = b.getAttribute("data-game")===game;
+    b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
+  });
+  document.getElementById("codeNote").innerHTML = t.codeNote;
+  document.getElementById("unlockIntro").textContent = t.unlockIntro;
+  document.getElementById("unlockFoot").textContent = t.unlockFoot;
+  document.getElementById("footerText").innerHTML = t.footer;
+  var btn = document.getElementById("refreshBtn");
+  if(!loading) btn.textContent = t.refresh;
+  btn.setAttribute("aria-label", game==="jcc" ? "查看金铲铲板块版本说明" : "立即拉取最新阵容数据");
+}
+function switchGame(next){
+  if(next===game || !states[next]) return;
+  saveState();
+  game = next;
+  loadState();
+  applyGameTexts();
+  renderAll();
+  showToast(game==="jcc"
+    ? "已切到金铲铲之战：S19《棱彩音乐盛典》19.2e，阵容和阵容码都是金铲铲专属，和云顶分开算。"
+    : "已切到云顶之弈：打开自动拉 MetaTFT 最新阵容，阵容码进队伍规划器粘贴小队。");
+}
 
 function esc(s){ return String(s).replace(/[&<>"']/g,function(m){
   return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]; }); }
@@ -466,6 +733,7 @@ function detailHtml(comp){
   var label = {early:"前期",mid:"中期",late:"后期"};
   var html = '<div class="detail"><p><b>开局转入：</b>'+esc(comp.entry)+'</p>';
   if(comp.liveNote) html += '<p class="note">'+esc(comp.liveNote)+'</p>';
+  if(comp.sourceNote) html += '<p class="note">'+esc(comp.sourceNote)+'</p>';
   var lockedNames = Array.from(new Set(comp.roster.concat(comp.core.map(function(c){return c.name;}))
     .concat(comp.late.map(function(x){return x.name;}))))
     .filter(function(n){ return unlockOf(n); });
@@ -510,7 +778,7 @@ function renderComps(){
     var html = '<article class="comp'+(sel.size && idx===0 && r.hits.length?" top":"")+'">'
       + '<button type="button" class="comphead" data-action="open" data-id="'+esc(comp.id)+'" aria-expanded="'+open
       +'" aria-label="'+(open?"收起":"展开")+'阵容'+esc(comp.name)+'详情">'
-      + '<span class="row"><span class="tier'+(comp.tier.indexOf("S")===0?" s":"")+'">'+esc(comp.tier)+'</span>'
+      + '<span class="row"><span class="tier'+((comp.tier.indexOf("S")===0||comp.tier==="T0")?" s":"")+'">'+esc(comp.tier)+'</span>'
       + '<span class="mid"><span class="name">'+esc(comp.name)
       + '<span class="style">'+esc(comp.style)+'</span>'
       + (sel.size && r.hits.length?'<span class="match">匹配 '+r.score+'</span>':"")
@@ -577,21 +845,26 @@ document.addEventListener("click", function(e){
   var el = e.target.closest("[data-action]");
   if(!el) return;
   var a = el.getAttribute("data-action"), name = el.getAttribute("data-name");
-  if(a==="toggle"){ if(sel.has(name)) sel.delete(name); else sel.set(name,1); renderSel(); renderGrid(); renderComps(); }
+  if(a==="game"){ switchGame(el.getAttribute("data-game")); }
+  else if(a==="toggle"){ if(sel.has(name)) sel.delete(name); else sel.set(name,1); renderSel(); renderGrid(); renderComps(); }
   else if(a==="star"){ sel.set(name, sel.get(name)===2?1:2); renderSel(); renderGrid(); renderComps(); }
   else if(a==="clear"){ sel.clear(); renderSel(); renderGrid(); renderComps(); }
   else if(a==="cost"){ costFilter = Number(el.getAttribute("data-cost")); renderCosts(); renderGrid(); }
   else if(a==="unlockfilter"){ onlyUnlock = !onlyUnlock; renderCosts(); renderGrid(); }
   else if(a==="copycode"){
     var comp = comps.find(function(c){ return c.id===el.getAttribute("data-id"); });
-    var code = comp && teamCodeForComp(comp);
+    var code = comp && (game==="jcc" ? comp.jccCode : teamCodeForComp(comp));
     if(!code){ showToast("这套阵容码暂不可用，先照详情手动在队伍规划器里选棋子。"); return; }
     copyText(code).then(function(){
       el.textContent = "已复制 ✓";
       setTimeout(function(){ el.textContent = "📋 复制阵容码"; }, 2200);
-      showToast("「"+comp.name+"」阵容码已复制：进游戏打开队伍规划器 → 粘贴小队，即可导入。");
+      showToast(game==="jcc"
+        ? "「"+comp.name+"」金铲铲阵容码已复制：打开金铲铲，开始游戏旁「阵容」→ 新建/编辑 → 导入，粘贴整段即可，局内会高亮这套棋子。"
+        : "「"+comp.name+"」阵容码已复制：进游戏打开队伍规划器 → 粘贴小队，即可导入。");
     }).catch(function(){
-      showToast("自动复制没成功，长按按钮旁边的阵容码手动复制，再去游戏里粘贴小队。");
+      showToast(game==="jcc"
+        ? "自动复制没成功，长按按钮旁边的整段阵容码手动复制，再去金铲铲「阵容」里导入。"
+        : "自动复制没成功，长按按钮旁边的阵容码手动复制，再去游戏里粘贴小队。");
     });
   }
   else if(a==="open"){ var id = el.getAttribute("data-id"); openId = openId===id?null:id; renderComps(); }
@@ -616,6 +889,18 @@ document.getElementById("downloadBtn").addEventListener("click", function(){
   var st = clone.querySelector("#statusLine"); if(st) st.textContent = "";
   var tt = clone.querySelector("#toast"); if(tt){ tt.textContent = ""; tt.hidden = true; }
   var pl = clone.querySelector("#patchLine"); if(pl) pl.textContent = "加载阵容数据…";
+  clone.querySelector("body").removeAttribute("data-game");
+  clone.querySelectorAll(".gameswitch button").forEach(function(b){
+    var on = b.getAttribute("data-game")==="tft";
+    b.classList.toggle("on", on); b.setAttribute("aria-pressed", on);
+  });
+  var cn = clone.querySelector("#codeNote"); if(cn) cn.innerHTML = GAME_TEXT.tft.codeNote;
+  var ui = clone.querySelector("#unlockIntro"); if(ui) ui.textContent = GAME_TEXT.tft.unlockIntro;
+  var uf = clone.querySelector("#unlockFoot"); if(uf) uf.textContent = GAME_TEXT.tft.unlockFoot;
+  var ft = clone.querySelector("#footerText"); if(ft) ft.innerHTML = GAME_TEXT.tft.footer;
+  var rb = clone.querySelector("#refreshBtn"); if(rb){ rb.disabled = false; rb.textContent = GAME_TEXT.tft.refresh; }
+  var si = clone.querySelector("#search"); if(si) si.value = "";
+  var ti = clone.querySelector("title"); if(ti) ti.textContent = GAME_TEXT.tft.title;
   var html = "<!doctype html>\n" + clone.outerHTML;
   var a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([html], {type:"text/html;charset=utf-8"}));
@@ -856,29 +1141,41 @@ function runLive(){
   loading = true;
   var btn = document.getElementById("refreshBtn");
   btn.disabled = true; btn.textContent = "拉取中…";
-  document.getElementById("statusLine").textContent = "正在联网拉最新阵容（MetaTFT 实时统计），先看当前数据…";
+  if(game==="tft") document.getElementById("statusLine").textContent = "正在联网拉最新阵容（MetaTFT 实时统计），先看当前数据…";
   fetchLive().then(function(live){
-    comps = live.comps;
-    if(live.champs && live.champs.length){ champs = live.champs; rebuildChampMap(); }
+    states.tft.comps = live.comps;
+    if(live.champs && live.champs.length) states.tft.champs = live.champs;
     var when = new Date(live.fetchedAt).toLocaleString("zh-CN",
       {month:"numeric",day:"numeric",hour:"2-digit",minute:"2-digit"});
-    document.getElementById("patchLine").textContent = live.patch+" · MetaTFT 铂金+ · 样本 "
+    states.tft.patch = live.patch+" · MetaTFT 铂金+ · 样本 "
       + Math.round(live.sample/10000)+"万局 · "+when+" 拉取";
-    document.getElementById("statusLine").textContent =
-      "已是最新：每次打开自动拉取，桌面图标打开也是新版，不用手动同步。";
-    renderAll();
+    states.tft.status = "已是最新：每次打开自动拉取，桌面图标打开也是新版，不用手动同步。";
+    if(game==="tft"){
+      comps = states.tft.comps; champs = states.tft.champs; rebuildChampMap();
+      document.getElementById("patchLine").textContent = states.tft.patch;
+      document.getElementById("statusLine").textContent = states.tft.status;
+      renderAll();
+    }
   }).catch(function(){
-    document.getElementById("statusLine").textContent =
+    states.tft.status =
       "没拉到最新数据，先用内置版（"+BUILTIN.meta.patch+" · "+BUILTIN.meta.dataDate+"），联网后点「拉最新」。";
+    if(game==="tft") document.getElementById("statusLine").textContent = states.tft.status;
   }).finally(function(){
-    loading = false; btn.disabled = false; btn.textContent = "↻ 拉最新";
+    loading = false; btn.disabled = false;
+    btn.textContent = GAME_TEXT[game].refresh;
   });
 }
-document.getElementById("refreshBtn").addEventListener("click", runLive);
+document.getElementById("refreshBtn").addEventListener("click", function(){
+  if(game==="jcc"){
+    showToast("金铲铲板块是内置版：S19《棱彩音乐盛典》19.2e（2026-12-31 核对）。金铲铲没有可直连的公开阵容接口，没法像云顶那样自动拉最新；版本大更新后跟我说，我更新内置阵容和阵容码。");
+    return;
+  }
+  runLive();
+});
 
 /* ===== 启动：先用内置数据秒开，再联网拉最新 ===== */
-document.getElementById("patchLine").textContent =
-  BUILTIN.meta.patch+" · 内置数据 "+BUILTIN.meta.dataDate+" · "+BUILTIN.meta.source;
+loadState();
+applyGameTexts();
 renderAll();
 runLive();
 </script>
